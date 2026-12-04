@@ -82,6 +82,6 @@ Share this screen on Teams. Each prompt shows big on screen with its level and a
 
 1. **Playing as a team:** the team crosses 3 bridges together. Each step shows 2 to 4 statements, and exactly one is a lie.
 2. **Voting:** count down "3, 2, 1, type!" and everyone types the letter of the lie in the Teams chat. Click the majority (or press **A–D**), then **🔒 That's the lie!** (or **Space**).
-3. **Scoring:** spot the lie and the team steps forward, adding the step's value (£1,000 × step number) to the pot. Pick a true statement and it's a splash: lose 1 of 3 lives and get nothing for that step.
+3. **Scoring:** spot the lie and the team steps forward, adding the step's value (£1,000 × step number) to the pot. Pick a true statement and it's a splash: lose 1 of 3 lives and stay put. To cross that step the team must beat a backup step with the same number of statements (backups live under a `# Backups` heading in the editor and are never repeated in a game).
 4. **Bridges:** reach the far side to bank the pot. Lose all 3 lives and the bridge collapses, washing away its pot. The final screen shows the total banked.
 5. **Questions:** **✏️ Edit bridges** takes plain text. Start each bridge with `# Title`, then one line per step: `Fact | Fact | Lie* >> what's actually true`. Lines without `|` (notes, sources) are ignored.

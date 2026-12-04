@@ -140,7 +140,7 @@
       <li>Each step shows a few statements. They're all <b>true</b>… except <b>one</b>. 🤥</li>
       <li>The host counts down <b>3, 2, 1</b> and everyone types the letter of the <b>LIE</b> in the Teams chat. The majority wins.</li>
       <li>Spot the lie and it crumbles into the river: we step forward and <b>add the step's money to the pot</b>.</li>
-      <li>Pick a true one and we take a <b>splash</b> 💦: we lose a ❤️ and get nothing for that step, but carry on.</li>
+      <li>Pick a true one and we take a <b>splash</b> 💦: we lose a ❤️ and <b>stay where we are</b>. To cross that step we must beat a new set of <b>backup statements</b> of the same difficulty.</li>
       <li>Each bridge has <b>3 lives</b>. Lose them all and the bridge collapses, washing away that bridge's pot.</li>
       <li>Reach the other side to <b>bank</b> the pot. Steps get harder (and more valuable) as we go!</li>
     </ol>
@@ -163,7 +163,7 @@
     <div class="fmt">
       Start each bridge with <code># Bridge title</code>. Then one line per step: 2 to 4 statements separated by <code>|</code>.
       Put a <code>*</code> at the end of the <b>lie</b>. Add <code>&gt;&gt;</code> and an explanation of the real truth (optional).
-      Lines without a <code>|</code> (like notes or sources) are ignored. Steps get harder as you go, so put the 2-statement steps first.
+      Lines without a <code>|</code> (like notes or sources) are ignored. Steps get harder as you go, so put the 2-statement steps first. Steps under a <code># Backups</code> heading are used after a splash, matched by the number of statements.
     </div>
     <textarea id="edText" spellcheck="false" placeholder="# Bridge 1: Animal kingdom
 A true statement | A popular myth* >> What's actually true
@@ -192,13 +192,14 @@ Another fact | A surprising fact | The myth* >> Why it's a myth
 
   // ---------- questions ----------
   // Format: "# Title" starts a bridge; "Fact | Fact | Lie* >> explanation" is a step.
-  const DEFAULT_TEXT = "# Animals & Nature\nOctopuses have three hearts | Bulls are enraged by the colour red* >> Bulls can't tell red from other colours. It's the movement of the cape that makes them charge, not its colour.\nBats are blind* | Wombats produce cube-shaped poo >> No bat is blind. All bats can see, and many also use echolocation to find their way and hunt in the dark.\nPolar bears have black skin | Camels store water in their humps* | Sea otters hold hands while they sleep >> A camel's hump is a store of fat, not water. The camel can turn that fat into energy when food is scarce.\nSharks existed before trees did | Starfish have no brain | Goldfish have a three-second memory* >> Goldfish can remember things for months, and can even be trained to respond to sounds and colours.\nOstriches bury their heads in the sand when scared* | An ostrich's eye is bigger than its brain | Flamingos are pink because of what they eat >> Ostriches don't bury their heads. When threatened they run away, or lie flat with their head and neck along the ground, which may be where the myth came from.\nCats can't taste sweet things | Elephants can't jump | Dogs cool down by sweating through their tongues* | Koalas have fingerprints like humans >> Dogs cool down mainly by panting. The little sweat they do produce comes from their paw pads, not their tongues.\nMale seahorses give birth | Porcupines can shoot their quills at attackers* | Hummingbirds can fly backwards | Some turtles can breathe through their bottoms >> Porcupines can't shoot their quills. The quills come loose easily and stick into anything that touches them.\n\n# Body, Food & Health\nHumans and giraffes have the same number of neck bones | We only use 10% of our brains* >> We use virtually all of our brain. Brain scans show activity all over it, even while we're asleep.\nSwallowed chewing gum stays in your stomach for 7 years* | Bananas are slightly radioactive >> Your body can't digest gum, but it doesn't get stuck. It passes through your gut and out of your body within a few days, like other food.\nUmami is the fifth basic taste | Babies are born with more bones than adults | Different parts of the tongue taste different flavours* >> Every part of the tongue that has taste buds can detect every taste. The famous \"tongue map\" came from a misread study from 1901.\nSugar makes children hyperactive* | Peanuts are not actually nuts | Coffee beans are the seeds of a fruit >> Controlled studies found that sugar doesn't change children's behaviour. Parents who think their child has had sugar are just more likely to see them as hyper.\nFingernails grow faster than toenails | Shaving makes hair grow back thicker* | The cornea of your eye has no blood vessels >> Shaving leaves hair with a blunt tip, so it feels coarser as it grows back. It doesn't grow back thicker, darker or faster.\nStrawberries aren't true berries | Cashew nuts grow on the outside of a fruit | Broccoli and cabbage are the same species | Eating carrots helps you see in the dark* >> Carrots only help if you're short of vitamin A. Britain spread the myth in the Second World War to hide that its pilots were using radar.\nYour left lung is smaller than your right | Cracking your knuckles causes arthritis* | You're slightly taller in the morning | Your heart beats about 100,000 times a day >> Studies have found no link. One doctor cracked the knuckles of only one hand for 60 years and had no arthritis in either.\n\n# The Final: History, Geography & Space\nA day on Venus is longer than its year | The Great Wall of China is visible from the Moon* >> The Great Wall is far too narrow to see from the Moon. Even from low orbit, astronauts struggle to spot it with the naked eye.\nVikings wore horned helmets in battle* | Oxford University is older than the Aztec Empire >> Viking helmets didn't have horns. The horned look was invented for costumes in the 1800s, most famously for Wagner's operas.\nCleopatra lived closer in time to the Moon landing than to the building of the Great Pyramid | Einstein failed maths at school* | Woolly mammoths were still alive when the Great Pyramid was built >> Einstein was excellent at maths. He had taught himself calculus before he was 15.\nEarth is closest to the Sun in January | We have seasons because Earth is closer to the Sun in summer* | The Sun is actually white, not yellow >> Seasons happen because Earth is tilted. When your half of the planet leans towards the Sun, it's summer, which is why it's summer in Australia during the UK's winter.\nLightning is hotter than the surface of the Sun | Lightning never strikes the same place twice* | Sound travels about four times faster in water than in air >> Lightning often strikes the same place again. The Empire State Building is hit around 20 times a year.\nThe Ancient Greeks measured Earth's size over 2,000 years ago | Russia spans 11 time zones | Medieval Europeans believed the Earth was flat* | Australia is wider than the Moon >> Educated people in medieval Europe knew the Earth was round. The Ancient Greeks had already shown it, and even estimated its size.\nVenus is hotter than Mercury | Gravity on the ISS is about 90% as strong as on Earth's surface | The Moon has a side that is always dark* | Footprints on the Moon could last millions of years >> Both sides of the Moon get sunlight. We call it the \"dark side\" only because we never see it from Earth. \"Far side\" is the right name.\n";
+  const DEFAULT_TEXT = "# Animals & Nature\nOctopuses have three hearts | Bulls are enraged by the colour red* >> Bulls can't tell red from other colours. It's the movement of the cape that makes them charge, not its colour.\nBats are blind* | Wombats produce cube-shaped poo >> No bat is blind. All bats can see, and many also use echolocation to find their way and hunt in the dark.\nPolar bears have black skin | Camels store water in their humps* | Sea otters hold hands while they sleep >> A camel's hump is a store of fat, not water. The camel can turn that fat into energy when food is scarce.\nSharks existed before trees did | Starfish have no brain | Goldfish have a three-second memory* >> Goldfish can remember things for months, and can even be trained to respond to sounds and colours.\nOstriches bury their heads in the sand when scared* | An ostrich's eye is bigger than its brain | Flamingos are pink because of what they eat >> Ostriches don't bury their heads. When threatened they run away, or lie flat with their head and neck along the ground, which may be where the myth came from.\nCats can't taste sweet things | Elephants can't jump | Dogs cool down by sweating through their tongues* | Koalas have fingerprints like humans >> Dogs cool down mainly by panting. The little sweat they do produce comes from their paw pads, not their tongues.\nMale seahorses give birth | Porcupines can shoot their quills at attackers* | Hummingbirds can fly backwards | Some turtles can breathe through their bottoms >> Porcupines can't shoot their quills. The quills come loose easily and stick into anything that touches them.\n\n# Body, Food & Health\nHumans and giraffes have the same number of neck bones | We only use 10% of our brains* >> We use virtually all of our brain. Brain scans show activity all over it, even while we're asleep.\nSwallowed chewing gum stays in your stomach for 7 years* | Bananas are slightly radioactive >> Your body can't digest gum, but it doesn't get stuck. It passes through your gut and out of your body within a few days, like other food.\nUmami is the fifth basic taste | Babies are born with more bones than adults | Different parts of the tongue taste different flavours* >> Every part of the tongue that has taste buds can detect every taste. The famous \"tongue map\" came from a misread study from 1901.\nSugar makes children hyperactive* | Peanuts are not actually nuts | Coffee beans are the seeds of a fruit >> Controlled studies found that sugar doesn't change children's behaviour. Parents who think their child has had sugar are just more likely to see them as hyper.\nFingernails grow faster than toenails | Shaving makes hair grow back thicker* | The cornea of your eye has no blood vessels >> Shaving leaves hair with a blunt tip, so it feels coarser as it grows back. It doesn't grow back thicker, darker or faster.\nStrawberries aren't true berries | Cashew nuts grow on the outside of a fruit | Broccoli and cabbage are the same species | Eating carrots helps you see in the dark* >> Carrots only help if you're short of vitamin A. Britain spread the myth in the Second World War to hide that its pilots were using radar.\nYour left lung is smaller than your right | Cracking your knuckles causes arthritis* | You're slightly taller in the morning | Your heart beats about 100,000 times a day >> Studies have found no link. One doctor cracked the knuckles of only one hand for 60 years and had no arthritis in either.\n\n# The Final: History, Geography & Space\nA day on Venus is longer than its year | The Great Wall of China is visible from the Moon* >> The Great Wall is far too narrow to see from the Moon. Even from low orbit, astronauts struggle to spot it with the naked eye.\nVikings wore horned helmets in battle* | Oxford University is older than the Aztec Empire >> Viking helmets didn't have horns. The horned look was invented for costumes in the 1800s, most famously for Wagner's operas.\nCleopatra lived closer in time to the Moon landing than to the building of the Great Pyramid | Einstein failed maths at school* | Woolly mammoths were still alive when the Great Pyramid was built >> Einstein was excellent at maths. He had taught himself calculus before he was 15.\nEarth is closest to the Sun in January | We have seasons because Earth is closer to the Sun in summer* | The Sun is actually white, not yellow >> Seasons happen because Earth is tilted. When your half of the planet leans towards the Sun, it's summer, which is why it's summer in Australia during the UK's winter.\nLightning is hotter than the surface of the Sun | Lightning never strikes the same place twice* | Sound travels about four times faster in water than in air >> Lightning often strikes the same place again. The Empire State Building is hit around 20 times a year.\nThe Ancient Greeks measured Earth's size over 2,000 years ago | Russia spans 11 time zones | Medieval Europeans believed the Earth was flat* | Australia is wider than the Moon >> Educated people in medieval Europe knew the Earth was round. The Ancient Greeks had already shown it, and even estimated its size.\nVenus is hotter than Mercury | Gravity on the ISS is about 90% as strong as on Earth's surface | The Moon has a side that is always dark* | Footprints on the Moon could last millions of years >> Both sides of the Moon get sunlight. We call it the \"dark side\" only because we never see it from Earth. \"Far side\" is the right name.\n\n# Backups (used after a splash; matched by number of statements)\nA group of crows is called a \"murder\" | Chameleons change colour mainly to blend into the background* >> Chameleons change colour mainly to show their mood to other chameleons and to control their temperature.\nThe smallest bone in your body is in your ear | Blood is blue inside your veins* >> Blood is always red. Veins only look blue because of the way light passes through your skin.\nPluto is smaller than Earth's Moon | Toilets flush the opposite way in the southern hemisphere* >> The Earth's spin is far too weak to affect a toilet. The direction depends on how the bowl is designed.\nSealed honey can stay edible for thousands of years | Food dropped on the floor is safe if you pick it up within five seconds* >> Bacteria can jump onto food the instant it touches the floor. There's no safe five seconds.\nTermites are a type of cockroach | Houseflies only live for 24 hours* | Butterflies taste with their feet >> Houseflies usually live for about three or four weeks. It's adult mayflies that can live for just a day.\nMushrooms are more closely related to animals than to plants | Lemmings jump off cliffs in mass suicides* | The blue whale is the largest animal that has ever lived >> Lemmings don't do this. The myth comes from a 1958 Disney nature film that staged the scene.\nYour liver can regrow after part of it is removed | Goosebumps are caused by tiny muscles at each hair | Hair and nails keep growing after death* >> They don't. After death the skin dries out and shrinks back, which makes hair and nails look longer.\nThe Eiffel Tower is taller in summer than in winter | The Statue of Liberty was originally copper-coloured | Romans had special rooms just for vomiting at feasts* >> A Roman \"vomitorium\" was an exit passage in a theatre or arena, which crowds \"spewed out\" of at the end.\nDiamonds and pencil \"lead\" are both made of carbon | Diamonds can burn | Glass is a very slow-flowing liquid* >> Glass is a solid. Old windows are thicker at the bottom because of how the glass was made at the time.\nHorseshoe crabs have blue blood | Honeybees tell each other where food is by dancing | Ants don't have lungs | Cut an earthworm in half and you get two worms* >> Usually neither half survives. In some species only the front half can regrow a tail, so you never get two worms.\nMeasured from its base, Hawaii's Mauna Kea is taller than Everest | Columbus sailed to prove the world was round* | Canada has the world's longest coastline | Russia is bigger than the whole surface of Pluto >> People already knew the world was round. The real argument was about how far it was to Asia, and Columbus got that badly wrong.\nYour fingerprints form before you're born | Your inner ear helps you keep your balance | An adult has about five litres of blood | One dog year is equal to seven human years* >> Dogs age much faster in their first couple of years, and big breeds age faster than small ones, so the seven-to-one rule doesn't work.\nRice and wheat are both types of grass | Microwave ovens cook food from the inside out* | Cucumbers are technically fruits | A pineapple takes around two years to grow >> Microwaves heat the outer few centimetres of food. The middle cooks as that heat spreads inwards, which is why the centre is often the last bit to get hot.\n";
   function parse(txt) {
-    const bridges = [], errs = [];
+    const bridges = [], errs = [], pool = { title: 'Backups', steps: [] };
     let cur = null;
     (txt || '').split(/\r?\n/).forEach((raw, n) => {
       const line = raw.trim();
       if (!line) return;
+      if (line.startsWith('#') && /^#+\s*backup/i.test(line)) { cur = pool; return; }
       if (line.startsWith('#')) { cur = { title: line.replace(/^#+\s*/, '').replace(/^bridge\s*\d+\s*[:\-–—·]?\s*/i, '') || 'Bridge', steps: [] }; bridges.push(cur); return; }
       if (!line.includes('|')) return;
       if (!cur) { cur = { title: 'Bridge 1', steps: [] }; bridges.push(cur); }
@@ -210,22 +211,28 @@ Another fact | A surprising fact | The myth* >> Why it's a myth
       else if (stars.length !== 1) errs.push(`Line ${n + 1}: mark exactly one lie with a * at the end`);
       else cur.steps.push({ a: parts.map(p => p.replace(/\*+$/, '').trim()), lie: parts.findIndex(p => p.endsWith('*')), ex });
     });
-    return { bridges: bridges.filter(b => b.steps.length), errs };
+    const backups = { 2: [], 3: [], 4: [] };
+    pool.steps.forEach(st => backups[st.a.length].push(st));
+    return { bridges: bridges.filter(b => b.steps.length), backups, errs };
   }
   let text = store.get('bbl-text');
   if (text == null || !text.trim()) text = DEFAULT_TEXT;
-  let bridges = parse(text).bridges;
+  let parsed = parse(text), bridges = parsed.bridges, backups = parsed.backups;
 
   // ---------- state ----------
-  const fresh = () => ({ b: 0, s: 0, pick: {}, res: {}, lives: {}, done: {} });
+  const fresh = () => ({ b: 0, s: 0, pick: {}, res: {}, lives: {}, done: {}, swap: {} });
   let g = store.get('bbl-game') || fresh();
+  g.swap = g.swap || {};
   let muted = !!store.get('bbl-muted');
   const save = () => store.set('bbl-game', g);
   const key = (b = g.b, s = g.s) => b + '-' + s;
   const livesOf = b => g.lives[b] == null ? 3 : g.lives[b];
   const val = s => 1000 * (s + 1);
   const B = () => bridges[g.b];
-  const step = () => B() && B().steps[g.s];
+  // the statements on a step: a backup set if the team splashed there
+  const stepAt = (b, s) => { const w = g.swap[key(b, s)]; return (w && backups[w[0]] && backups[w[0]][w[1]]) || bridges[b].steps[s]; };
+  const step = () => B() && stepAt(g.b, g.s);
+  const passed = (b, s) => ['safe', 'skip'].includes(g.res[key(b, s)]);
   const pot = b => (bridges[b] ? bridges[b].steps : []).reduce((t, _, s) => t + (g.res[key(b, s)] === 'safe' ? val(s) : 0), 0);
   const banked = () => bridges.reduce((t, _, b) => t + (g.done[b] === 'crossed' ? pot(b) : 0), 0);
 
@@ -284,7 +291,8 @@ Another fact | A surprising fact | The myth* >> Why it's a myth
     const k = key(), res = g.res[k], pick = g.pick[k], lives = livesOf(g.b), collapsed = g.done[g.b] === 'collapsed';
     // stones
     const stones = $('stones'); stones.innerHTML = '';
-    br.steps.forEach((sp, s) => {
+    br.steps.forEach((_, s) => {
+      const sp = stepAt(g.b, s);
       const col = document.createElement('div'); col.className = 'col' + (s === g.s ? ' cur' : '');
       const r = g.res[key(g.b, s)];
       sp.a.forEach((_, i) => {
@@ -298,7 +306,7 @@ Another fact | A surprising fact | The myth* >> Why it's a myth
     });
     // info
     $('btitle').innerHTML = `<small>Bridge ${g.b + 1} of ${bridges.length} ·</small> `; $('btitle').appendChild(document.createTextNode(br.title));
-    $('stepChip').innerHTML = `Step ${g.s + 1} of ${br.steps.length} · <b>${money(val(g.s))}</b>`;
+    $('stepChip').innerHTML = `Step ${g.s + 1} of ${br.steps.length} · <b>${money(val(g.s))}</b>${g.swap[k] ? ' · 🔄 backup' : ''}`;
     $('livesChip').textContent = '❤️'.repeat(lives) + '🖤'.repeat(3 - lives);
     $('potChip').innerHTML = `Pot <b>${money(collapsed ? 0 : pot(g.b))}</b>`;
     $('bankChip').innerHTML = `Banked <b>${money(banked())}</b>`;
@@ -327,7 +335,8 @@ Another fact | A surprising fact | The myth* >> Why it's a myth
       s.className = 'status' + (res === 'safe' ? ' good' : res === 'splash' ? ' bad' : '');
       s.textContent = collapsed && !res ? '🌊 This bridge has collapsed. On to the next one!'
         : res === 'safe' ? `🎉 Spotted it! The lie crumbles and we step forward. +${money(val(g.s))}`
-        : res === 'splash' ? `💦 Splash! That one was true. We lose a life.`
+        : res === 'splash' ? (lives > 0 ? '💦 Splash! That one was true. We lose a life and stay where we are. Answer backup statements to cross this step.' : '💦 Splash! That was our last life…')
+        : res === 'skip' ? "No backup statements left, so we move on without this step's money."
         : pick != null ? `Locking in ${L[pick]} as the lie… are we sure?`
         : '3, 2, 1, type the letter of the LIE in the chat! Then click the majority (or press A–D).';
     }
@@ -335,7 +344,7 @@ Another fact | A surprising fact | The myth* >> Why it's a myth
     $('backBtn').disabled = busy || g.s === 0;
     $('revealBtn').disabled = busy || pick == null || !!res || collapsed;
     $('nextBtn').disabled = busy || (!res && !collapsed);
-    $('nextBtn').textContent = g.done[g.b] ? (g.b >= bridges.length - 1 ? '🏁 Finish' : 'Next bridge →') : last ? 'Unanswered step →' : 'Next step →';
+    $('nextBtn').textContent = g.done[g.b] ? (g.b >= bridges.length - 1 ? '🏁 Finish' : 'Next bridge →') : res === 'splash' ? '🔄 Backup statements' : last ? 'Unanswered step →' : 'Next step →';
     placeWalker();
   }
 
@@ -347,7 +356,7 @@ Another fact | A surprising fact | The myth* >> Why it's a myth
     if (!br) target = document.querySelector('.bank.l');
     else if (g.done[g.b] === 'crossed') target = document.querySelector('.bank.r');
     else {
-      let at = -1; br.steps.forEach((_, s) => { if (g.res[key(g.b, s)]) at = s; });
+      let at = -1; br.steps.forEach((_, s) => { if (passed(g.b, s)) at = s; });
       target = at < 0 ? document.querySelector('.bank.l') : $('stones').children[at];
     }
     const r = target.getBoundingClientRect();
@@ -374,7 +383,7 @@ Another fact | A surprising fact | The myth* >> Why it's a myth
       g.res[k] = ok ? 'safe' : 'splash';
       if (!ok) g.lives[b] = livesOf(b) - 1;
       if (livesOf(b) <= 0) g.done[b] = 'collapsed';
-      else if (B().steps.every((_, j) => g.res[key(b, j)])) g.done[b] = 'crossed';
+      else if (B().steps.every((_, j) => passed(b, j))) g.done[b] = 'crossed';
       save(); render();
       if (ok) sfx.crumble();
       else { sfx.splash(); splashFx(); }
@@ -418,15 +427,26 @@ Another fact | A surprising fact | The myth* >> Why it's a myth
   function goBridge(i) {
     token++; busy = false; g.b = i;
     const br = B(); let s = 0;
-    if (br) { s = br.steps.findIndex((_, j) => !g.res[key(i, j)]); if (s < 0) s = br.steps.length - 1; }
+    if (br) { s = br.steps.findIndex((_, j) => !passed(i, j)); if (s < 0) s = br.steps.length - 1; }
     g.s = s; save(); render();
+  }
+  // swap in an unused backup with the same number of statements (or the nearest size)
+  function useBackup() {
+    const k = key(), n = B().steps[g.s].a.length;
+    const used = new Set(Object.values(g.swap).map(w => w.join('-')));
+    for (const c of [n, ...[2, 3, 4].filter(c => c !== n).sort((a, b) => Math.abs(a - n) - Math.abs(b - n))]) {
+      const free = (backups[c] || []).map((_, i) => i).filter(i => !used.has(c + '-' + i));
+      if (free.length) { g.swap[k] = [c, free[Math.floor(Math.random() * free.length)]]; delete g.res[k]; delete g.pick[k]; save(); sfx.lock(); render(); return; }
+    }
+    g.res[k] = 'skip'; save(); render();
   }
   function next() {
     const br = B(); if (!br || busy) return;
     const done = g.done[g.b];
     if (done) { if (g.b >= bridges.length - 1) finale(); else goBridge(g.b + 1); return; }
-    if (g.s >= br.steps.length - 1) { const todo = br.steps.findIndex((_, j) => !g.res[key(g.b, j)]); if (todo >= 0) goStep(todo); return; }
-    if (!g.res[key()]) return;
+    if (g.res[key()] === 'splash') { useBackup(); return; }
+    if (g.s >= br.steps.length - 1) { const todo = br.steps.findIndex((_, j) => !passed(g.b, j)); if (todo >= 0) goStep(todo); return; }
+    if (!passed(g.b, g.s)) return;
     goStep(g.s + 1);
   }
 
@@ -447,7 +467,7 @@ Another fact | A surprising fact | The myth* >> Why it's a myth
   $('edSave').onclick = () => {
     const p = countSteps();
     if (p.errs.length) { $('edErrs').innerHTML = ''; p.errs.slice(0, 8).forEach(e => { const d = document.createElement('div'); d.textContent = '⚠ ' + e; $('edErrs').appendChild(d); }); return; }
-    text = $('edText').value; bridges = p.bridges; store.set('bbl-text', text);
+    text = $('edText').value; bridges = p.bridges; backups = p.backups; store.set('bbl-text', text);
     token++; busy = false; g = fresh(); save();
     $('editView').classList.add('hidden'); render();
   };
