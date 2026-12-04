@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Bridge of Fibs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #0F1934; --bg2: #1B2957; --panel: #16224a; --line: #2c3c75; --text: #ffffff; --muted: #C5C4C2;
+          --accent: #FF6E00; --good: #2AA845; --bad: #C20D19; --yellow: #F9DD28; --blue: #003BF2; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+               font-family: Calibri, Carlito, 'Segoe UI', system-ui, sans-serif; overflow: hidden; }
+  button { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: 9px 16px; background: var(--accent); color: #fff; cursor: pointer; }
+  button.ghost { background: var(--bg2); border: 1px solid var(--line); }
+  button:disabled { opacity: 0.35; cursor: default; }
+  .hidden { display: none !important; }
+  .app { display: flex; flex-direction: column; height: 100vh; padding: 10px 16px; gap: 8px; max-width: 1400px; margin: 0 auto; }
+  .top { display: flex; align-items: center; gap: 8px; }
+  .top h1 { font-size: 26px; margin: 0; white-space: nowrap; }
+  .top h1 span { color: var(--accent); }
+  .tabs { display: flex; gap: 4px; flex: 1; justify-content: center; flex-wrap: wrap; }
+  .tabs button { background: var(--bg2); border: 1px solid var(--line); padding: 6px 12px; font-size: 15px; }
+  .tabs button.on { background: var(--accent); border-color: var(--accent); }
+
+  /* the river and the bridge */
+  .river { position: relative; height: 150px; border-radius: 16px; overflow: hidden; display: flex; align-items: stretch; flex: none;
+           background: linear-gradient(180deg, #0b3a66, #0e5a8f 55%, #0b3a66); box-shadow: inset 0 0 40px rgba(0,0,0,0.45); }
+  .river::before { content: ''; position: absolute; inset: 0; opacity: 0.35;
+    background: repeating-linear-gradient(100deg, transparent 0 38px, rgba(255,255,255,0.18) 38px 41px, transparent 41px 90px);
+    animation: flow 6s linear infinite; }
+  @keyframes flow { from { background-position: 0 0; } to { background-position: -360px 0; } }
+  .bank { position: relative; width: 92px; flex: none; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; letter-spacing: 2px;
+          background: linear-gradient(180deg, #3f6b3a, #2c4f2a); color: #e8f5e0; writing-mode: vertical-rl; text-orientation: mixed; }
+  .bank.r { background: linear-gradient(180deg, #8a6a2a, #5d4719); }
+  .stones { position: relative; flex: 1; display: flex; align-items: center; justify-content: space-around; padding: 0 10px; }
+  .col { display: flex; flex-direction: column; gap: 6px; align-items: center; padding: 8px 6px; border-radius: 12px; transition: background 0.3s; }
+  .col.cur { background: rgba(249,221,40,0.16); box-shadow: 0 0 0 2px rgba(249,221,40,0.7); }
+  .stone { width: 46px; height: 26px; background: #8c8a84; clip-path: polygon(22% 0, 78% 0, 100% 50%, 78% 100%, 22% 100%, 0 50%);
+           transition: all 0.6s; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; color: rgba(0,0,0,0.45); }
+  .col.cur .stone { background: #c9c6bd; color: #1b2957; }
+  .stone.safe { background: var(--good); color: #fff; }
+  .stone.sunk { opacity: 0.18; transform: translateY(8px) scale(0.85); }
+  .stone.splash { background: var(--bad); color: #fff; }
+  .walker { position: absolute; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: var(--accent);
+            display: flex; align-items: center; justify-content: center; font-size: 26px; box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+            transition: left 0.9s cubic-bezier(.5,-0.3,.5,1.3); z-index: 2; }
+  .walker.fall { animation: fall 1.2s; }
+  @keyframes fall { 0% { transform: none; } 30% { transform: translateY(30px) scale(0.8); opacity: 0.4; } 60% { transform: translateY(30px) scale(0.8); opacity: 0.4; } 100% { transform: none; opacity: 1; } }
+  .splashfx { position: absolute; font-size: 42px; z-index: 3; pointer-events: none; animation: pop 1.2s forwards; }
+  @keyframes pop { 0% { transform: scale(0.3); opacity: 0; } 30% { transform: scale(1.3); opacity: 1; } 100% { transform: scale(1) translateY(-20px); opacity: 0; } }
+
+  .info { display: flex; align-items: center; gap: 10px; flex: none; }
+  .info .title { font-size: 24px; font-weight: 800; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .info .title small { color: var(--muted); font-weight: 700; font-size: 17px; }
+  .chip { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 5px 13px; font-weight: 800; font-size: 17px; white-space: nowrap; }
+  .chip b { color: var(--yellow); }
+  .ask { text-align: center; font-size: 26px; font-weight: 800; flex: none; }
+  .ask b { color: #ff6b74; }
+  .opts { flex: 1; min-height: 0; display: grid; gap: 12px; grid-template-columns: repeat(var(--n, 2), 1fr); align-content: center; }
+  .opts.n4 { grid-template-columns: 1fr 1fr; }
+  .opt { position: relative; min-height: 96px; display: flex; align-items: center; gap: 14px; text-align: left; padding: 14px 18px; font-size: 24px; line-height: 1.2;
+         background: linear-gradient(180deg, #24346b, #1B2957); border: 2px solid var(--line); border-radius: 18px; color: #fff; font-weight: 700; }
+  .opts.n4 .opt { min-height: 80px; font-size: 22px; }
+  .opt .l { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--bg); display: flex; align-items: center; justify-content: center; color: var(--yellow); font-size: 22px; }
+  .opt .tag { position: absolute; top: -12px; right: 14px; font-size: 14px; padding: 2px 10px; border-radius: 999px; font-weight: 800; }
+  .opt:not(:disabled):hover { border-color: var(--yellow); }
+  .opt.flag { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255,110,0,0.35); }
+  .opt.flag .tag { background: var(--accent); }
+  .opt.true { background: linear-gradient(180deg, #1f6b33, #17522a); border-color: var(--good); }
+  .opt.true .tag { background: var(--good); }
+  .opt.lie { background: linear-gradient(180deg, #8e1420, #640c15); border-color: #ff6b74; animation: crumble 0.9s; }
+  .opt.lie .tag { background: var(--bad); }
+  .opt:disabled { cursor: default; opacity: 1; }
+  @keyframes crumble { 0%,100% { transform: none; } 15% { transform: translateX(-8px) rotate(-1deg); } 30% { transform: translateX(8px) rotate(1deg); } 45% { transform: translateX(-6px); } 60% { transform: translateY(10px) rotate(1.5deg); } }
+  .explain { flex: none; background: var(--panel); border: 1px solid var(--line); border-left: 6px solid var(--yellow); border-radius: 12px; padding: 10px 14px; font-size: 19px; }
+  .explain b { color: var(--yellow); }
+  .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); font-size: 22px; }
+  .status { text-align: center; font-size: 19px; font-weight: 700; min-height: 26px; color: var(--muted); flex: none; }
+  .status.good { color: #6fe08a; } .status.bad { color: #ff8a92; } .status.suspense { color: var(--yellow); }
+  .controls { display: flex; justify-content: center; gap: 10px; flex: none; }
+  .controls button { font-size: 18px; padding: 10px 22px; }
+
+  .overlay { position: fixed; inset: 0; background: rgba(7,15,37,0.82); display: flex; align-items: center; justify-content: center; z-index: 10; }
+  .panel { background: var(--bg2); border-radius: 18px; padding: 22px 28px; max-width: 760px; width: calc(100% - 32px); max-height: calc(100vh - 32px); overflow: auto; }
+  .panel h2 { margin-top: 0; }
+  .panel li { margin: 7px 0; font-size: 18px; }
+  .center { text-align: center; }
+  .big { font-size: 64px; font-weight: 800; color: var(--yellow); margin: 6px 0; }
+  textarea { width: 100%; min-height: 330px; font: 15px/1.45 Consolas, 'Courier New', monospace; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+  .errs { color: #ff8a92; font-size: 15px; margin: 6px 0; }
+  .fmt { font-size: 15px; color: var(--muted); }
+  .fmt code { background: var(--bg); padding: 1px 6px; border-radius: 4px; color: var(--yellow); }
+  .rain { position: fixed; top: -60px; font-size: 40px; z-index: 20; animation: drop linear forwards; pointer-events: none; }
+  @keyframes drop { to { transform: translateY(115vh) rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <h1>🌉 The Bridge of <span>Fibs</span></h1>
+    <div class="tabs" id="tabs"></div>
+    <button class="ghost" id="muteBtn">🔊</button>
+    <button class="ghost" id="howBtn">❓ How to play</button>
+    <button class="ghost" id="editBtn">✏️ Edit bridges</button>
+    <button class="ghost" id="resetBtn">↺ New game</button>
+  </div>
+
+  <div class="river" id="river">
+    <div class="bank l">START</div>
+    <div class="stones" id="stones"></div>
+    <div class="bank r">SAFE</div>
+    <div class="walker" id="walker">🚶</div>
+  </div>
+
+  <div class="info">
+    <div class="title" id="btitle"></div>
+    <span class="chip" id="stepChip"></span>
+    <span class="chip" id="livesChip"></span>
+    <span class="chip" id="potChip"></span>
+    <span class="chip" id="bankChip"></span>
+  </div>
+  <div class="ask" id="ask">🤥 Which one is the <b>LIE</b>?</div>
+  <div class="opts" id="opts"></div>
+  <div class="explain hidden" id="explain"></div>
+  <div class="status" id="status"></div>
+  <div class="controls">
+    <button class="ghost" id="backBtn">← Back</button>
+    <button id="revealBtn">🔒 That's the lie!</button>
+    <button id="nextBtn">Next step →</button>
+  </div>
+</div>
+
+<div class="overlay" id="how">
+  <div class="panel">
+    <h2>🌉 How to play</h2>
+    <ol>
+      <li>We cross <b>3 bridges</b> together as <b>one team</b>.</li>
+      <li>Each step shows a few statements. They're all <b>true</b>… except <b>one</b>. 🤥</li>
+      <li>The host counts down <b>3, 2, 1</b> and everyone types the letter of the <b>LIE</b> in the Teams chat. The majority wins.</li>
+      <li>Spot the lie and it crumbles into the river: we step forward and <b>add the step's money to the pot</b>.</li>
+      <li>Pick a true one and we take a <b>splash</b> 💦: we lose a ❤️ and get nothing for that step, but carry on.</li>
+      <li>Each bridge has <b>3 lives</b>. Lose them all and the bridge collapses, washing away that bridge's pot.</li>
+      <li>Reach the other side to <b>bank</b> the pot. Steps get harder (and more valuable) as we go!</li>
+    </ol>
+    <div class="center"><button id="howClose" style="font-size:20px;padding:12px 28px">Let's cross!</button></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="endView">
+  <div class="panel center">
+    <h2 id="endTitle"></h2>
+    <div class="big" id="endMoney"></div>
+    <p id="endNote" style="font-size:20px;color:var(--muted)"></p>
+    <button id="endNext" style="font-size:20px;padding:12px 28px"></button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="editView">
+  <div class="panel">
+    <h2>✏️ Edit bridges</h2>
+    <div class="fmt">
+      Start each bridge with <code># Bridge title</code>. Then one line per step: 2 to 4 statements separated by <code>|</code>.
+      Put a <code>*</code> at the end of the <b>lie</b>. Add <code>&gt;&gt;</code> and an explanation of the real truth (optional).
+      Lines without a <code>|</code> (like notes or sources) are ignored. Steps get harder as you go, so put the 2-statement steps first.
+    </div>
+    <textarea id="edText" spellcheck="false" placeholder="# Bridge 1: Animal kingdom
+A true statement | A popular myth* >> What's actually true
+Another fact | A surprising fact | The myth* >> Why it's a myth
+
+# Bridge 2: ...
+"></textarea>
+    <div class="errs" id="edErrs"></div>
+    <div class="fmt" id="edCount"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+      <button class="ghost" id="edCancel">Cancel</button>
+      <button id="edSave">Save and start a new game</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const L = ['A', 'B', 'C', 'D'];
+  const money = n => '£' + n.toLocaleString('en-GB');
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  // ---------- questions ----------
+  // Format: "# Title" starts a bridge; "Fact | Fact | Lie* >> explanation" is a step.
+  const DEFAULT_TEXT = '';
+  function parse(txt) {
+    const bridges = [], errs = [];
+    let cur = null;
+    (txt || '').split(/\r?\n/).forEach((raw, n) => {
+      const line = raw.trim();
+      if (!line) return;
+      if (line.startsWith('#')) { cur = { title: line.replace(/^#+\s*/, '').replace(/^bridge\s*\d+\s*[:\-–—·]?\s*/i, '') || 'Bridge', steps: [] }; bridges.push(cur); return; }
+      if (!line.includes('|')) return;
+      if (!cur) { cur = { title: 'Bridge 1', steps: [] }; bridges.push(cur); }
+      const cut = line.indexOf('>>');
+      const optsPart = cut >= 0 ? line.slice(0, cut) : line, ex = cut >= 0 ? line.slice(cut + 2).trim() : '';
+      const parts = optsPart.split('|').map(s => s.trim()).filter(Boolean);
+      const stars = parts.filter(p => p.endsWith('*'));
+      if (parts.length < 2 || parts.length > 4) errs.push(`Line ${n + 1}: needs 2 to 4 statements separated by |`);
+      else if (stars.length !== 1) errs.push(`Line ${n + 1}: mark exactly one lie with a * at the end`);
+      else cur.steps.push({ a: parts.map(p => p.replace(/\*+$/, '').trim()), lie: parts.findIndex(p => p.endsWith('*')), ex });
+    });
+    return { bridges: bridges.filter(b => b.steps.length), errs };
+  }
+  let text = store.get('bbl-text');
+  if (text == null) text = DEFAULT_TEXT;
+  let bridges = parse(text).bridges;
+
+  // ---------- state ----------
+  const fresh = () => ({ b: 0, s: 0, pick: {}, res: {}, lives: {}, done: {} });
+  let g = store.get('bbl-game') || fresh();
+  let muted = !!store.get('bbl-muted');
+  const save = () => store.set('bbl-game', g);
+  const key = (b = g.b, s = g.s) => b + '-' + s;
+  const livesOf = b => g.lives[b] == null ? 3 : g.lives[b];
+  const val = s => 1000 * (s + 1);
+  const B = () => bridges[g.b];
+  const step = () => B() && B().steps[g.s];
+  const pot = b => (bridges[b] ? bridges[b].steps : []).reduce((t, _, s) => t + (g.res[key(b, s)] === 'safe' ? val(s) : 0), 0);
+  const banked = () => bridges.reduce((t, _, b) => t + (g.done[b] === 'crossed' ? pot(b) : 0), 0);
+
+  // ---------- sound ----------
+  let actx;
+  function tone(f, d, delay = 0, type = 'sine', vol = 0.15) {
+    if (muted) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), gn = actx.createGain(), t = actx.currentTime + delay;
+      o.type = type; o.frequency.setValueAtTime(f, t); gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.001, t + d);
+      o.connect(gn); gn.connect(actx.destination); o.start(t); o.stop(t + d);
+    } catch (e) {}
+  }
+  function slide(f1, f2, d, type = 'sawtooth', vol = 0.12) {
+    if (muted) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), gn = actx.createGain(), t = actx.currentTime;
+      o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d);
+      gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.001, t + d);
+      o.connect(gn); gn.connect(actx.destination); o.start(t); o.stop(t + d);
+    } catch (e) {}
+  }
+  const sfx = {
+    lock: () => { tone(220, 0.4, 0, 'triangle', 0.2); tone(165, 0.5, 0.12, 'triangle', 0.15); },
+    tick: () => tone(330, 0.12, 0, 'square', 0.05),
+    crumble: () => { slide(400, 60, 0.7, 'sawtooth', 0.1); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.3, 0.45 + i * 0.1, 'triangle', 0.16)); },
+    splash: () => { slide(600, 80, 0.9, 'sine', 0.2); tone(110, 0.8, 0.2, 'sawtooth', 0.12); },
+    win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.4, i * 0.13, 'triangle', 0.18))
+  };
+
+  // ---------- render ----------
+  let busy = false, token = 0;
+  function render() {
+    // bridge tabs
+    const tabs = $('tabs'); tabs.innerHTML = '';
+    bridges.forEach((br, i) => {
+      const b = document.createElement('button');
+      b.textContent = `${g.done[i] === 'crossed' ? '✅' : g.done[i] === 'collapsed' ? '🌊' : '🌉'} Bridge ${i + 1}`;
+      b.title = br.title; b.className = i === g.b ? 'on' : ''; b.onclick = () => goBridge(i);
+      tabs.appendChild(b);
+    });
+    const br = B(), st = step();
+    const opts = $('opts'); opts.innerHTML = ''; opts.className = 'opts';
+    if (!br) {
+      $('stones').innerHTML = ''; $('btitle').innerHTML = 'No bridges yet';
+      ['stepChip', 'livesChip', 'potChip', 'bankChip'].forEach(id => $(id).classList.add('hidden'));
+      $('ask').classList.add('hidden'); $('explain').classList.add('hidden');
+      opts.innerHTML = '<div class="empty">🌉 Click <b>✏️ Edit bridges</b> to paste in this week\'s statements.</div>';
+      $('status').textContent = ''; ['backBtn', 'revealBtn', 'nextBtn'].forEach(id => $(id).disabled = true);
+      placeWalker(); return;
+    }
+    ['stepChip', 'livesChip', 'potChip', 'bankChip'].forEach(id => $(id).classList.remove('hidden'));
+    $('ask').classList.remove('hidden');
+    const k = key(), res = g.res[k], pick = g.pick[k], lives = livesOf(g.b), collapsed = g.done[g.b] === 'collapsed';
+    // stones
+    const stones = $('stones'); stones.innerHTML = '';
+    br.steps.forEach((sp, s) => {
+      const col = document.createElement('div'); col.className = 'col' + (s === g.s ? ' cur' : '');
+      const r = g.res[key(g.b, s)];
+      sp.a.forEach((_, i) => {
+        const d = document.createElement('div'); d.className = 'stone';
+        if (r) d.classList.add(i === sp.lie ? (r === 'safe' ? 'sunk' : 'splash') : 'safe');
+        if (s === g.s && !r) d.textContent = L[i];
+        col.appendChild(d);
+      });
+      col.onclick = () => goStep(s);
+      stones.appendChild(col);
+    });
+    // info
+    $('btitle').innerHTML = `<small>Bridge ${g.b + 1} of ${bridges.length} ·</small> `; $('btitle').appendChild(document.createTextNode(br.title));
+    $('stepChip').innerHTML = `Step ${g.s + 1} of ${br.steps.length} · <b>${money(val(g.s))}</b>`;
+    $('livesChip').textContent = '❤️'.repeat(lives) + '🖤'.repeat(3 - lives);
+    $('potChip').innerHTML = `Pot <b>${money(collapsed ? 0 : pot(g.b))}</b>`;
+    $('bankChip').innerHTML = `Banked <b>${money(banked())}</b>`;
+    // statements
+    opts.classList.toggle('n4', st.a.length === 4);
+    opts.style.setProperty('--n', Math.min(st.a.length, 3));
+    st.a.forEach((t, i) => {
+      const b = document.createElement('button'); b.className = 'opt';
+      b.innerHTML = `<span class="l">${L[i]}</span><span></span><span class="tag"></span>`;
+      b.children[1].textContent = t;
+      if (res) {
+        if (i === st.lie) { b.classList.add('lie'); b.querySelector('.tag').textContent = '🤥 THE LIE'; }
+        else { b.classList.add('true'); b.querySelector('.tag').textContent = i === pick ? '✅ TRUE! (our pick)' : '✅ TRUE'; }
+      } else if (i === pick) { b.classList.add('flag'); b.querySelector('.tag').textContent = '🚩 Our pick for the lie'; }
+      b.disabled = !!res || busy || collapsed;
+      b.onclick = () => choose(i);
+      opts.appendChild(b);
+    });
+    // explanation
+    const ex = $('explain');
+    if (res) { ex.classList.remove('hidden'); ex.innerHTML = `<b>🤥 The lie:</b> `; ex.appendChild(document.createTextNode(st.a[st.lie] + (st.ex ? '. ' : ''))); if (st.ex) { const t = document.createElement('span'); t.innerHTML = ' <b>✅ The truth:</b> '; ex.appendChild(t); ex.appendChild(document.createTextNode(st.ex)); } }
+    else ex.classList.add('hidden');
+    // status
+    const s = $('status');
+    if (!busy) {
+      s.className = 'status' + (res === 'safe' ? ' good' : res === 'splash' ? ' bad' : '');
+      s.textContent = collapsed && !res ? '🌊 This bridge has collapsed. On to the next one!'
+        : res === 'safe' ? `🎉 Spotted it! The lie crumbles and we step forward. +${money(val(g.s))}`
+        : res === 'splash' ? `💦 Splash! That one was true. We lose a life.`
+        : pick != null ? `Locking in ${L[pick]} as the lie… are we sure?`
+        : '3, 2, 1, type the letter of the LIE in the chat! Then click the majority (or press A–D).';
+    }
+    const last = g.s >= br.steps.length - 1;
+    $('backBtn').disabled = busy || g.s === 0;
+    $('revealBtn').disabled = busy || pick == null || !!res || collapsed;
+    $('nextBtn').disabled = busy || (!res && !collapsed);
+    $('nextBtn').textContent = (last || collapsed) ? (g.b >= bridges.length - 1 ? '🏁 Finish' : 'Next bridge →') : 'Next step →';
+    placeWalker();
+  }
+
+  // the walker stands on the last step we got past (or on a bank)
+  function placeWalker() {
+    const w = $('walker'), river = $('river').getBoundingClientRect();
+    const br = B();
+    let target;
+    if (!br) target = document.querySelector('.bank.l');
+    else if (g.done[g.b] === 'crossed') target = document.querySelector('.bank.r');
+    else {
+      let at = -1; br.steps.forEach((_, s) => { if (g.res[key(g.b, s)]) at = s; });
+      target = at < 0 ? document.querySelector('.bank.l') : $('stones').children[at];
+    }
+    const r = target.getBoundingClientRect();
+    w.style.left = (r.left - river.left + r.width / 2) + 'px';
+  }
+
+  // ---------- actions ----------
+  function choose(i) {
+    const st = step(); if (!st || busy || g.res[key()] || g.done[g.b] === 'collapsed') return;
+    if (i >= st.a.length) return;
+    g.pick[key()] = i; save(); sfx.lock(); render();
+  }
+  function reveal() {
+    const st = step(), k = key(), pick = g.pick[k];
+    if (!st || busy || pick == null || g.res[k] || g.done[g.b] === 'collapsed') return;
+    busy = true; const my = ++token;
+    render();
+    const s = $('status'); s.className = 'status suspense'; s.textContent = '🥁 Is it a fib…?';
+    let n = 0; const iv = setInterval(() => { if (my !== token) return clearInterval(iv); sfx.tick(); if (++n >= 4) clearInterval(iv); }, 380);
+    setTimeout(() => {
+      if (my !== token) return;
+      busy = false;
+      const ok = pick === st.lie, b = g.b, last = g.s >= B().steps.length - 1;
+      g.res[k] = ok ? 'safe' : 'splash';
+      if (!ok) g.lives[b] = livesOf(b) - 1;
+      if (livesOf(b) <= 0) g.done[b] = 'collapsed';
+      else if (last) g.done[b] = 'crossed';
+      save(); render();
+      if (ok) sfx.crumble();
+      else { sfx.splash(); splashFx(); }
+      if (g.done[b] === 'collapsed') setTimeout(() => endBridge(b), 1600);
+      else if (g.done[b] === 'crossed') setTimeout(() => endBridge(b), 1400);
+    }, 1800);
+  }
+  function splashFx() {
+    const w = $('walker'); w.classList.remove('fall'); void w.offsetWidth; w.classList.add('fall');
+    const f = document.createElement('div'); f.className = 'splashfx'; f.textContent = '💦';
+    f.style.left = (parseFloat(w.style.left) - 20) + 'px'; f.style.top = '40px';
+    $('river').appendChild(f); setTimeout(() => f.remove(), 1300);
+  }
+  function endBridge(b) {
+    const crossed = g.done[b] === 'crossed', lastBridge = b >= bridges.length - 1;
+    $('endTitle').textContent = crossed ? `🎉 Bridge ${b + 1} crossed!` : `🌊 Bridge ${b + 1} collapsed!`;
+    $('endMoney').textContent = crossed ? money(pot(b)) : money(0);
+    $('endNote').textContent = crossed ? `banked safely. Total banked: ${money(banked())}` : 'The pot for this bridge washed away. Dust yourselves off…';
+    $('endNext').textContent = lastBridge ? '🏁 See the final total' : `On to bridge ${b + 2} →`;
+    $('endNext').onclick = () => { $('endView').classList.add('hidden'); if (lastBridge) finale(); else goBridge(b + 1); };
+    $('endView').classList.remove('hidden');
+    if (crossed) sfx.win();
+  }
+  function finale() {
+    const crossed = bridges.filter((_, i) => g.done[i] === 'crossed').length;
+    $('endTitle').textContent = '🏁 The crossing is complete!';
+    $('endMoney').textContent = money(banked());
+    $('endNote').textContent = `We crossed ${crossed} of ${bridges.length} bridges. Not a fib in sight… well, apart from all of them.`;
+    $('endNext').textContent = 'Close';
+    $('endNext').onclick = () => $('endView').classList.add('hidden');
+    $('endView').classList.remove('hidden');
+    sfx.win(); setTimeout(sfx.win, 600);
+    for (let i = 0; i < 40; i++) {
+      const d = document.createElement('div'); d.className = 'rain';
+      d.textContent = ['💷', '🌉', '🤥', '⭐'][i % 4];
+      d.style.left = Math.random() * 100 + 'vw'; d.style.animationDuration = 2.5 + Math.random() * 2.5 + 's'; d.style.animationDelay = Math.random() * 1.5 + 's';
+      document.body.appendChild(d); setTimeout(() => d.remove(), 7000);
+    }
+  }
+  function goStep(s) { const br = B(); if (!br) return; token++; busy = false; g.s = Math.max(0, Math.min(br.steps.length - 1, s)); save(); render(); }
+  function goBridge(i) {
+    token++; busy = false; g.b = i;
+    const br = B(); let s = 0;
+    if (br) { s = br.steps.findIndex((_, j) => !g.res[key(i, j)]); if (s < 0) s = br.steps.length - 1; }
+    g.s = s; save(); render();
+  }
+  function next() {
+    const br = B(); if (!br || busy) return;
+    const done = g.done[g.b];
+    if (done || g.s >= br.steps.length - 1) {
+      if (done) { if (g.b >= bridges.length - 1) finale(); else goBridge(g.b + 1); }
+      return;
+    }
+    if (!g.res[key()]) return;
+    goStep(g.s + 1);
+  }
+
+  // ---------- buttons, keys, editor ----------
+  $('revealBtn').onclick = reveal;
+  $('nextBtn').onclick = next;
+  $('backBtn').onclick = () => goStep(g.s - 1);
+  $('howBtn').onclick = () => $('how').classList.remove('hidden');
+  $('howClose').onclick = () => $('how').classList.add('hidden');
+  $('resetBtn').onclick = () => { if (confirm('Start a new game? This clears every bridge, life and pot.')) { token++; busy = false; g = fresh(); save(); $('endView').classList.add('hidden'); render(); } };
+  const setMute = () => $('muteBtn').textContent = muted ? '🔇' : '🔊';
+  $('muteBtn').onclick = () => { muted = !muted; store.set('bbl-muted', muted); setMute(); };
+  setMute();
+  $('editBtn').onclick = () => { $('edText').value = text; $('edErrs').textContent = ''; countSteps(); $('editView').classList.remove('hidden'); };
+  $('edCancel').onclick = () => $('editView').classList.add('hidden');
+  function countSteps() { const p = parse($('edText').value); $('edCount').textContent = p.bridges.length ? p.bridges.map((b, i) => `Bridge ${i + 1}: ${b.title} (${b.steps.length} steps)`).join(' · ') : 'No bridges yet.'; return p; }
+  $('edText').addEventListener('input', countSteps);
+  $('edSave').onclick = () => {
+    const p = countSteps();
+    if (p.errs.length) { $('edErrs').innerHTML = ''; p.errs.slice(0, 8).forEach(e => { const d = document.createElement('div'); d.textContent = '⚠ ' + e; $('edErrs').appendChild(d); }); return; }
+    text = $('edText').value; bridges = p.bridges; store.set('bbl-text', text);
+    token++; busy = false; g = fresh(); save();
+    $('editView').classList.add('hidden'); render();
+  };
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { ['how', 'editView', 'endView'].forEach(id => $(id).classList.add('hidden')); return; }
+    if ([...document.querySelectorAll('.overlay')].some(o => !o.classList.contains('hidden'))) return;
+    if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    const k = e.key.toUpperCase();
+    if (L.includes(k)) choose(L.indexOf(k));
+    else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); reveal(); }
+    else if (e.key === 'ArrowRight') next();
+    else if (e.key === 'ArrowLeft') goStep(g.s - 1);
+  });
+  window.addEventListener('resize', placeWalker);
+
+  if (store.get('bbl-seen')) $('how').classList.add('hidden');
+  store.set('bbl-seen', true);
+  if (g.b >= bridges.length) g = fresh();
+  render();
+})();
+</script>
+</body>
+</html>

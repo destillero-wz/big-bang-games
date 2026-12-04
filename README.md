@@ -14,6 +14,7 @@ Games for the Wazoku Friday Big Bang. They're hosted free on GitHub Pages, with 
 | Wheel of Wazoku | https://destillero-wz.github.io/big-bang-games/wheel/ | See below |
 | Blankety Blank | https://destillero-wz.github.io/big-bang-games/blankety/ | See below |
 | Who Wants to Be a Wazillionaire? | https://destillero-wz.github.io/big-bang-games/millionaire/ | See below |
+| The Bridge of Fibs | https://destillero-wz.github.io/big-bang-games/bridge/ | See below |
 
 ## Spooky Pictionary
 
@@ -76,3 +77,11 @@ Share this screen on Teams. Each prompt shows big on screen with its level and a
 4. **Lives and backups:** a wrong answer costs one of 3 lives, and the team gets a random backup question from the same difficulty bracket for the same prize (at least 3 backups per bracket, never repeated in a game). With no lives left, the team leaves with the last safe amount.
 5. **Lifelines** (once each): **50:50** and **👥 Ask the Audience** (AI-simulated votes from 100 people, 50 UK and 50 Colombia, not real data).
 6. **Moving around:** **← →** or the numbered buttons. **✏️ Edit questions** changes the questions.
+
+## The Bridge of Fibs
+
+1. **Playing as a team:** the team crosses 3 bridges together. Each step shows 2 to 4 statements, and exactly one is a lie.
+2. **Voting:** count down "3, 2, 1, type!" and everyone types the letter of the lie in the Teams chat. Click the majority (or press **A–D**), then **🔒 That's the lie!** (or **Space**).
+3. **Scoring:** spot the lie and the team steps forward, adding the step's value (£1,000 × step number) to the pot. Pick a true statement and it's a splash: lose 1 of 3 lives and get nothing for that step.
+4. **Bridges:** reach the far side to bank the pot. Lose all 3 lives and the bridge collapses, washing away its pot. The final screen shows the total banked.
+5. **Questions:** **✏️ Edit bridges** takes plain text. Start each bridge with `# Title`, then one line per step: `Fact | Fact | Lie* >> what's actually true`. Lines without `|` (notes, sources) are ignored.
