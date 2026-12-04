@@ -192,7 +192,7 @@ Another fact | A surprising fact | The myth* >> Why it's a myth
 
   // ---------- questions ----------
   // Format: "# Title" starts a bridge; "Fact | Fact | Lie* >> explanation" is a step.
-  const DEFAULT_TEXT = '';
+  const DEFAULT_TEXT = "# Animals & Nature\nOctopuses have three hearts | Bulls are enraged by the colour red* >> Bulls can't tell red from other colours. It's the movement of the cape that makes them charge, not its colour.\nBats are blind* | Wombats produce cube-shaped poo >> No bat is blind. All bats can see, and many also use echolocation to find their way and hunt in the dark.\nPolar bears have black skin | Camels store water in their humps* | Sea otters hold hands while they sleep >> A camel's hump is a store of fat, not water. The camel can turn that fat into energy when food is scarce.\nSharks existed before trees did | Starfish have no brain | Goldfish have a three-second memory* >> Goldfish can remember things for months, and can even be trained to respond to sounds and colours.\nOstriches bury their heads in the sand when scared* | An ostrich's eye is bigger than its brain | Flamingos are pink because of what they eat >> Ostriches don't bury their heads. When threatened they run away, or lie flat with their head and neck along the ground, which may be where the myth came from.\nCats can't taste sweet things | Elephants can't jump | Dogs cool down by sweating through their tongues* | Koalas have fingerprints like humans >> Dogs cool down mainly by panting. The little sweat they do produce comes from their paw pads, not their tongues.\nMale seahorses give birth | Porcupines can shoot their quills at attackers* | Hummingbirds can fly backwards | Some turtles can breathe through their bottoms >> Porcupines can't shoot their quills. The quills come loose easily and stick into anything that touches them.\n\n# Body, Food & Health\nHumans and giraffes have the same number of neck bones | We only use 10% of our brains* >> We use virtually all of our brain. Brain scans show activity all over it, even while we're asleep.\nSwallowed chewing gum stays in your stomach for 7 years* | Bananas are slightly radioactive >> Your body can't digest gum, but it doesn't get stuck. It passes through your gut and out of your body within a few days, like other food.\nUmami is the fifth basic taste | Babies are born with more bones than adults | Different parts of the tongue taste different flavours* >> Every part of the tongue that has taste buds can detect every taste. The famous \"tongue map\" came from a misread study from 1901.\nSugar makes children hyperactive* | Peanuts are not actually nuts | Coffee beans are the seeds of a fruit >> Controlled studies found that sugar doesn't change children's behaviour. Parents who think their child has had sugar are just more likely to see them as hyper.\nFingernails grow faster than toenails | Shaving makes hair grow back thicker* | The cornea of your eye has no blood vessels >> Shaving leaves hair with a blunt tip, so it feels coarser as it grows back. It doesn't grow back thicker, darker or faster.\nStrawberries aren't true berries | Cashew nuts grow on the outside of a fruit | Broccoli and cabbage are the same species | Eating carrots helps you see in the dark* >> Carrots only help if you're short of vitamin A. Britain spread the myth in the Second World War to hide that its pilots were using radar.\nYour left lung is smaller than your right | Cracking your knuckles causes arthritis* | You're slightly taller in the morning | Your heart beats about 100,000 times a day >> Studies have found no link. One doctor cracked the knuckles of only one hand for 60 years and had no arthritis in either.\n\n# The Final: History, Geography & Space\nA day on Venus is longer than its year | The Great Wall of China is visible from the Moon* >> The Great Wall is far too narrow to see from the Moon. Even from low orbit, astronauts struggle to spot it with the naked eye.\nVikings wore horned helmets in battle* | Oxford University is older than the Aztec Empire >> Viking helmets didn't have horns. The horned look was invented for costumes in the 1800s, most famously for Wagner's operas.\nCleopatra lived closer in time to the Moon landing than to the building of the Great Pyramid | Einstein failed maths at school* | Woolly mammoths were still alive when the Great Pyramid was built >> Einstein was excellent at maths. He had taught himself calculus before he was 15.\nEarth is closest to the Sun in January | We have seasons because Earth is closer to the Sun in summer* | The Sun is actually white, not yellow >> Seasons happen because Earth is tilted. When your half of the planet leans towards the Sun, it's summer, which is why it's summer in Australia during the UK's winter.\nLightning is hotter than the surface of the Sun | Lightning never strikes the same place twice* | Sound travels about four times faster in water than in air >> Lightning often strikes the same place again. The Empire State Building is hit around 20 times a year.\nThe Ancient Greeks measured Earth's size over 2,000 years ago | Russia spans 11 time zones | Medieval Europeans believed the Earth was flat* | Australia is wider than the Moon >> Educated people in medieval Europe knew the Earth was round. The Ancient Greeks had already shown it, and even estimated its size.\nVenus is hotter than Mercury | Gravity on the ISS is about 90% as strong as on Earth's surface | The Moon has a side that is always dark* | Footprints on the Moon could last millions of years >> Both sides of the Moon get sunlight. We call it the \"dark side\" only because we never see it from Earth. \"Far side\" is the right name.\n";
   function parse(txt) {
     const bridges = [], errs = [];
     let cur = null;
@@ -213,7 +213,7 @@ Another fact | A surprising fact | The myth* >> Why it's a myth
     return { bridges: bridges.filter(b => b.steps.length), errs };
   }
   let text = store.get('bbl-text');
-  if (text == null) text = DEFAULT_TEXT;
+  if (text == null || !text.trim()) text = DEFAULT_TEXT;
   let bridges = parse(text).bridges;
 
   // ---------- state ----------
@@ -335,7 +335,7 @@ Another fact | A surprising fact | The myth* >> Why it's a myth
     $('backBtn').disabled = busy || g.s === 0;
     $('revealBtn').disabled = busy || pick == null || !!res || collapsed;
     $('nextBtn').disabled = busy || (!res && !collapsed);
-    $('nextBtn').textContent = (last || collapsed) ? (g.b >= bridges.length - 1 ? '🏁 Finish' : 'Next bridge →') : 'Next step →';
+    $('nextBtn').textContent = g.done[g.b] ? (g.b >= bridges.length - 1 ? '🏁 Finish' : 'Next bridge →') : last ? 'Unanswered step →' : 'Next step →';
     placeWalker();
   }
 
@@ -370,11 +370,11 @@ Another fact | A surprising fact | The myth* >> Why it's a myth
     setTimeout(() => {
       if (my !== token) return;
       busy = false;
-      const ok = pick === st.lie, b = g.b, last = g.s >= B().steps.length - 1;
+      const ok = pick === st.lie, b = g.b;
       g.res[k] = ok ? 'safe' : 'splash';
       if (!ok) g.lives[b] = livesOf(b) - 1;
       if (livesOf(b) <= 0) g.done[b] = 'collapsed';
-      else if (last) g.done[b] = 'crossed';
+      else if (B().steps.every((_, j) => g.res[key(b, j)])) g.done[b] = 'crossed';
       save(); render();
       if (ok) sfx.crumble();
       else { sfx.splash(); splashFx(); }
@@ -424,10 +424,8 @@ Another fact | A surprising fact | The myth* >> Why it's a myth
   function next() {
     const br = B(); if (!br || busy) return;
     const done = g.done[g.b];
-    if (done || g.s >= br.steps.length - 1) {
-      if (done) { if (g.b >= bridges.length - 1) finale(); else goBridge(g.b + 1); }
-      return;
-    }
+    if (done) { if (g.b >= bridges.length - 1) finale(); else goBridge(g.b + 1); return; }
+    if (g.s >= br.steps.length - 1) { const todo = br.steps.findIndex((_, j) => !g.res[key(g.b, j)]); if (todo >= 0) goStep(todo); return; }
     if (!g.res[key()]) return;
     goStep(g.s + 1);
   }
