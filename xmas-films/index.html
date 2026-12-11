@@ -24,10 +24,10 @@
   .app { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 300px; grid-template-rows: auto 1fr; gap: 12px;
          height: 100vh; padding: 12px 16px; max-width: 1400px; margin: 0 auto; zoom: var(--k, 1); }
   .top { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
-  .top h1 { margin: 0; font-size: 28px; white-space: nowrap; }
+  .top h1 { margin: 0; font-size: 26px; white-space: nowrap; }
   .top h1 span { color: var(--accent); }
-  .dots { flex: 1; display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; }
-  .dot { width: 26px; height: 26px; border-radius: 50%; background: var(--bg2); border: 1px solid var(--line); font-size: 12px; font-weight: 800;
+  .dots { flex: 1; display: flex; gap: 3px; align-items: center; justify-content: center; flex-wrap: wrap; }
+  .dot { width: 22px; height: 22px; border-radius: 50%; background: var(--bg2); border: 1px solid var(--line); font-size: 12px; font-weight: 800;
          display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); }
   .dot.done { background: var(--good); color: #fff; border-color: var(--good); }
   .dot.miss { background: #4a5170; color: #fff; }
@@ -41,8 +41,26 @@
   .card .worth { position: absolute; top: 14px; right: 20px; background: var(--yellow); color: #1B2957; font-weight: 800; font-size: 20px; padding: 4px 14px; border-radius: 999px; }
   .card .worth.w2 { background: var(--accent); color: #fff; } .card .worth.w1 { background: #8a93b5; color: #fff; }
   .clue { font-size: 40px; font-weight: 700; line-height: 1.25; text-align: center; }
-  .clue::before { content: '“'; color: var(--accent); } .clue::after { content: '”'; color: var(--accent); }
-  .hints { display: flex; gap: 14px; justify-content: center; margin-top: 22px; flex-wrap: wrap; min-height: 54px; }
+  .how { text-align: center; color: var(--muted); font-size: 18px; font-weight: 700; margin: 8px 0 10px; }
+  #clue.small .clue { font-size: 28px; } #clue.small .emo { font-size: 44px; } #clue.small .doodle { height: 170px; }
+  #clue.small .srch .sq { font-size: 17px; padding: 3px 14px; }
+  .clue.q::before { content: '“'; color: var(--accent); } .clue.q::after { content: '”'; color: var(--accent); }
+  .clue.emo { font-size: 54px; letter-spacing: 2px; line-height: 1.4; }
+  .lost { text-align: center; } .lost .orig { font-size: 28px; color: var(--muted); margin-bottom: 10px; } .lost .orig small { font-size: 18px; }
+  .lost .clue { font-size: 52px; }
+  .doodle { display: block; margin: 0 auto; height: 300px; max-width: 100%; fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round;
+            background: #fdfbf3; background: rgba(255,255,255,0.04); border-radius: 16px; }
+  .doodle .ink { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ink 0.5s forwards; }
+  .doodle text.ink { opacity: 0; animation: fade 0.5s forwards; }
+  @keyframes ink { to { stroke-dashoffset: 0; } } @keyframes fade { to { opacity: 1; } }
+  .srch { max-width: 760px; margin: 0 auto; width: 100%; }
+  .srch .bar { background: #fff; color: #222; border-radius: 999px; padding: 10px 22px; font-size: 24px; font-weight: 700; margin-bottom: 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.3); }
+  .srch .sq { font-size: 22px; padding: 6px 18px; color: #dfe6ff; border-bottom: 1px solid var(--line); }
+  .srch .sq.new { animation: pop 0.4s; color: #fff; font-weight: 700; }
+  .tier { text-transform: uppercase; font-size: 13px; font-weight: 800; padding: 2px 9px; border-radius: 999px; margin-left: 4px; }
+  .tier.easy { background: var(--good); } .tier.medium { background: var(--accent); } .tier.hard { background: var(--bad); }
+  .ri { font-size: 18px; margin: 0 2px 0 4px; } .sep { width: 8px; }
+    .hints { display: flex; gap: 14px; justify-content: center; margin-top: 22px; flex-wrap: wrap; min-height: 54px; }
   .hint { background: var(--bg); border: 1px dashed var(--line); border-radius: 14px; padding: 8px 18px; font-size: 26px; font-weight: 800; animation: pop 0.4s; }
   .hint.blanks { letter-spacing: 4px; font-family: Consolas, monospace; color: var(--yellow); }
   .reveal { margin-top: 18px; text-align: center; animation: pop 0.5s; }
@@ -101,18 +119,19 @@
   <div class="top">
     <h1>🎬 Badly Explained <span>Christmas Films</span></h1>
     <div class="dots" id="dots"></div>
-    <button class="ghost" id="bScav">🔍 Scavenger hunt</button>
-    <button class="ghost" id="bHelp">❓ How to play</button>
-    <button class="ghost" id="bEnd">🏆 Results</button>
-    <button class="ghost" id="bReset">↺ New game</button>
+    <button class="ghost" id="bScav" title="Scavenger hunt">🔍 Hunt</button>
+    <button class="ghost" id="bHelp" title="How to play">❓</button>
+    <button class="ghost" id="bEnd" title="Results">🏆</button>
+    <button class="ghost" id="bReset" title="New game">↺</button>
   </div>
 
   <div class="main">
     <div class="card" id="card">
       <div class="num" id="num"></div>
       <div class="worth" id="worth"></div>
-      <div class="bonus hidden" id="bonus">🇨🇴 BONUS ROUND</div>
-      <div class="clue" id="clue"></div>
+      <div class="bonus hidden" id="bonus">⭐ BONUS ROUND · ¡Colombia edition!</div>
+      <div class="how" id="how"></div>
+      <div id="clue"></div>
       <div class="hints" id="hints"></div>
       <div id="reveal"></div>
     </div>
@@ -137,9 +156,9 @@
   <button class="ghost close" data-close>✕</button>
   <h2>🎬 How to play</h2>
   <ol>
-    <li>Every round is a Christmas film, explained <b>really badly</b>.</li>
+    <li><b>5 rounds, 3 films each</b> (easy, medium, hard): 📝 badly explained · 😂 emoji plots · 🖍️ badly drawn · 🌍 lost in translation · 🔍 search history. Then a ⭐ Colombian bonus!</li>
     <li>Type the film's name in the Teams chat. English or Spanish titles both count. <b>First correct answer wins.</b></li>
-    <li>Points: <b>3</b> for the clue alone, <b>2</b> after the first hint (year + emoji), <b>1</b> after the second hint (the title with letters missing).</li>
+    <li>Points: <b>3</b> for the clue alone, <b>2</b> after the first hint, <b>1</b> after the second hint (the title with letters missing).</li>
     <li>Everyone plays for themselves. Most points at the end wins! 🏆</li>
     <li>Warm-up: the 🔍 <b>Scavenger hunt</b>. First to show the item on camera gets a point.</li>
   </ol>
@@ -161,68 +180,102 @@
 </div></div>
 
 <script>
+const ROUNDS = {
+  words:  { n: 1, name: '📝 Badly explained', how: 'Name the film from this terrible description' },
+  emoji:  { n: 2, name: '😂 Emoji plots', how: 'The whole plot, in emojis' },
+  draw:   { n: 3, name: '🖍️ Badly drawn', how: 'Our finest artist has drawn the film. More appears with each hint' },
+  lost:   { n: 4, name: '🌍 Lost in translation', how: 'Its title in another country, translated literally back into English' },
+  search: { n: 5, name: '🔍 Search history', how: 'Somebody from a Christmas film has been googling…' },
+};
+// drawings: viewBox 0 0 600 330; each stage is a list of SVG elements, drawn stroke by stroke
+const RED = 'fill="#e3262f" stroke="#e3262f"', XR = 'stroke="#ff4d5a"';
+const DRAW = {
+  rudolph: [
+    [ '<ellipse cx="300" cy="205" rx="68" ry="85"/>', '<path d="M236 155 L196 132 L228 178"/>', '<path d="M364 155 L404 132 L372 178"/>',
+      '<path d="M268 128 L242 62 M252 98 L214 88 M246 78 L252 40"/>', '<path d="M332 128 L358 62 M348 98 L386 88 M354 78 L348 40"/>',
+      '<circle cx="272" cy="190" r="7" fill="#fff"/>', '<circle cx="328" cy="190" r="7" fill="#fff"/>' ],
+    [ `<circle cx="300" cy="262" r="26" ${RED}/>`, '<path d="M338 262 H372 M262 262 H228 M328 234 L352 212 M272 234 L248 212 M328 290 L352 312 M272 290 L248 312" stroke="#ff8a8a"/>' ],
+    [ '<path d="M40 120 q15 -30 50 -15 q20 -30 55 -5 q35 -5 30 25 z"/>', '<path d="M430 80 q15 -30 50 -15 q20 -30 55 -5 q35 -5 30 25 z"/>',
+      '<path d="M455 300 h90 q20 0 22 -28 M455 300 q-14 0 -14 -16 v-32 h78 v48"/>', '<path d="M60 250 l10 -20 l10 20 l-22 -12 h24 z" stroke="#F9DD28"/>' ],
+  ],
+  polar: [
+    [ '<path d="M60 285 H560"/>', '<rect x="150" y="175" width="180" height="62" rx="8"/>', '<rect x="330" y="125" width="85" height="112"/>',
+      '<rect x="345" y="140" width="55" height="38"/>', '<path d="M185 175 v-42 h-14 l8 -16 h40 l8 16 h-14 v42"/>', '<path d="M150 237 h-40 l40 -46"/>',
+      '<circle cx="195" cy="255" r="24"/>', '<circle cx="265" cy="255" r="24"/>', '<circle cx="375" cy="255" r="24"/>' ],
+    [ '<circle cx="200" cy="92" r="18"/>', '<circle cx="236" cy="70" r="24"/>', '<circle cx="284" cy="52" r="30"/>',
+      '<path d="M440 285 L490 190 L540 285"/>', '<rect x="445" y="45" width="120" height="58" rx="6" stroke="#F9DD28"/>',
+      '<text x="505" y="83" text-anchor="middle" font-size="24" font-weight="800" fill="#F9DD28" stroke="none">TICKET</text>' ],
+    [ '<path d="M45 60 h60 v68 q0 16 -16 16 h-28 q-16 0 -16 -16 z" stroke="#c98b5a"/>', '<path d="M105 75 q26 0 26 24 q0 24 -26 24" stroke="#c98b5a"/>',
+      '<path d="M62 50 q-8 -12 0 -24 M82 50 q-8 -12 0 -24"/>', '<path d="M300 30 q-24 0 -24 34 l-9 15 h66 l-9 -15 q0 -34 -24 -34 z" stroke="#F9DD28"/>',
+      '<circle cx="300" cy="86" r="5" fill="#F9DD28" stroke="#F9DD28"/>' ],
+  ],
+  gremlins: [
+    [ '<ellipse cx="300" cy="195" rx="70" ry="60"/>', '<path d="M236 180 Q140 122 118 195 Q170 220 240 208"/>', '<path d="M364 180 Q460 122 482 195 Q430 220 360 208"/>',
+      '<circle cx="274" cy="185" r="19"/>', '<circle cx="326" cy="185" r="19"/>', '<circle cx="276" cy="188" r="9" fill="#fff"/>', '<circle cx="324" cy="188" r="9" fill="#fff"/>',
+      '<path d="M294 210 l6 7 l6 -7 z"/>', '<path d="M284 228 q16 10 32 0"/>', '<path d="M280 140 l10 -16 l8 15 l10 -18 l8 18"/>' ],
+    [ '<circle cx="80" cy="70" r="20" stroke="#F9DD28"/>', '<path d="M80 38 v-10 M80 102 v10 M48 70 h-10 M112 70 h10 M58 48 l-7 -7 M102 48 l7 -7 M58 92 l-7 7 M102 92 l7 7" stroke="#F9DD28"/>',
+      '<path d="M80 140 q-22 30 -22 42 a22 22 0 0 0 44 0 q0 -12 -22 -42 z" stroke="#6fb7ff"/>',
+      '<circle cx="80" cy="268" r="26"/>', '<path d="M80 268 v-19 M80 268 l4 -15"/>',
+      `<path d="M45 40 L115 100 M115 40 L45 100" ${XR}/>`, `<path d="M45 140 L115 205 M115 140 L45 205" ${XR}/>`, `<path d="M45 236 L115 300 M115 236 L45 300" ${XR}/>` ],
+    [ '<rect x="450" y="205" width="100" height="80" stroke="#2AA845"/>', '<path d="M500 205 v80 M450 245 h100" stroke="#e3262f"/>',
+      '<path d="M500 205 q-26 -32 -36 -6 q10 16 36 6 q26 -32 36 -6 q-10 16 -36 6" stroke="#e3262f"/>',
+      '<circle cx="468" cy="222" r="3"/>', '<circle cx="532" cy="268" r="3"/>',
+      '<text x="500" y="320" text-anchor="middle" font-size="18" font-weight="800" fill="#fff" stroke="none">NOT AFTER MIDNIGHT</text>' ],
+  ],
+};
 const FILMS = [
-  { t: 'Home Alone', y: 1990, e: '🏠🧒', aka: 'Mi pobre angelito', alt: ['Home Alone'],
-    c: 'A family goes on holiday and forgets their youngest child. He celebrates with cheese pizza and by dropping paint tins on two burglars.',
-    f: 'Macaulay Culkin was 10 years old when it came out.' },
-  { t: 'Die Hard', y: 1988, e: '🏢🔫', aka: 'Duro de matar',
-    c: 'A man goes to his wife’s work Christmas party. He spends the whole evening barefoot, crawling through air vents.',
-    f: 'People still argue every December about whether it counts as a Christmas film.' },
-  { t: 'Elf', y: 2003, e: '🧝🍝',
+  // ROUND 1: badly explained
+  { r: 'words', tier: 'easy', t: 'Elf', y: 2003, e: '🧝🍝',
     c: 'A very tall man finds out he’s a different species from his family, moves to New York and puts maple syrup on his spaghetti.',
     f: 'It was directed by Jon Favreau, who went on to direct Iron Man.' },
-  { t: 'The Polar Express', y: 2004, e: '🚂☕', aka: 'El expreso polar',
-    c: 'A boy who doubts Santa gets on a night train with a very strict conductor and a worrying amount of hot chocolate.',
-    f: 'Tom Hanks plays several characters, including the conductor and Santa.' },
-  { t: 'The Grinch', y: 2000, e: '💚🎁', aka: 'El Grinch',
-    c: 'A grumpy green neighbour is so annoyed by the noise next door that he steals all their presents. Then his heart grows three sizes.',
-    f: 'Dr. Seuss’s original book came out in 1957. The Jim Carrey (2000) and animated (2018) versions both count!' },
-  { t: 'The Nightmare Before Christmas', y: 1993, e: '💀🎃🎄', aka: 'El extraño mundo de Jack',
-    c: 'A skeleton gets bored of his job and decides to run a completely different holiday instead.',
-    f: 'It’s stop-motion: every second of film needed 24 frames posed by hand.' },
-  { t: 'Gremlins', y: 1984, e: '🐾🌙',
-    c: 'Dad buys an unusual pet as a Christmas present. It comes with three simple rules. Everyone breaks all three.',
-    f: 'The rules: no bright light, no water, and never feed them after midnight.' },
-  { t: 'Love Actually', y: 2003, e: '💌🪧', aka: 'Realmente amor',
+  { r: 'words', tier: 'medium', t: 'Love Actually', y: 2003, e: '💌🪧', aka: 'Realmente amor',
     c: 'A man tells his best friend’s new wife he loves her, without saying a word, using big cardboard signs on her doorstep.',
     f: 'Bill Nighy plays a fading rock star trying to get a Christmas number one.' },
-  { t: 'Klaus', y: 2019, e: '✉️🪵',
-    c: 'A lazy postman is sent to a frozen island and teams up with a lonely woodworker to hit his letter targets.',
-    f: 'Made by a Spanish studio, directed by Sergio Pablos, and nominated for an Oscar.' },
-  { t: 'The Santa Clause', y: 1994, e: '🎅📜', aka: 'Santa Cláusula',
+  { r: 'words', tier: 'hard', t: 'The Santa Clause', y: 1994, e: '🎅📜', aka: 'Santa Cláusula',
     c: 'A dad accidentally makes a man fall off his roof, tries on his red suit, and discovers he’s now contractually stuck with the job.',
     f: 'Tim Allen starred, and it led to two sequels and a TV series.' },
-  { t: 'Jingle All the Way', y: 1996, e: '🦸🛒', aka: 'El regalo prometido',
-    c: 'A dad fights a postman across the whole city to buy the year’s sold-out must-have toy.',
-    f: 'Arnold Schwarzenegger plays the dad, and the toy is Turbo-Man.' },
-  { t: 'It’s a Wonderful Life', y: 1946, e: '🔔👼', aka: '¡Qué bello es vivir!',
-    c: 'A man having the worst Christmas Eve ever is shown what his town would be like without him, by an angel who still needs his wings.',
-    f: '“Every time a bell rings, an angel gets his wings.”' },
-  { t: 'The Muppet Christmas Carol', y: 1992, e: '🐸👻',
-    c: 'A miserable money-lender is visited by three ghosts. His employee is a frog, and the story is narrated by a blue thing and a rat.',
-    f: 'Michael Caine plays Scrooge, and Gonzo plays Charles Dickens.' },
-  { t: 'Arthur Christmas', y: 2011, e: '🎁🛷', aka: 'Operación regalo',
-    c: 'Santa’s clumsy younger son finds ONE present that didn’t get delivered and sets off with Grandpa in a very old sleigh to fix it.',
-    f: 'Made by Aardman, the studio behind Wallace & Gromit.' },
-  { t: 'National Lampoon’s Christmas Vacation', y: 1989, e: '💡🏡', alt: ['Christmas Vacation'],
-    c: 'A dad covers his house in 25,000 lights. They don’t work. Then his cousin turns up uninvited in a motorhome.',
-    f: 'Chevy Chase plays Clark Griswold. “Christmas Vacation” is fine as an answer.' },
-  { t: 'Miracle on 34th Street', y: 1947, e: '🏬⚖️', aka: 'Milagro en la calle 34',
-    c: 'A department store hires a Santa who insists he really IS Santa, so it ends up being settled in court.',
-    f: 'The 1947 original won three Oscars, and there’s a 1994 remake too.' },
-  { t: 'The Snowman', y: 1982, e: '⛄✈️',
-    c: 'A boy builds a friend in the garden. They fly off to a party. Nobody says a single word.',
-    f: 'In the film, “Walking in the Air” is sung by choirboy Peter Auty.' },
-  { t: 'Home Alone 2: Lost in New York', y: 1992, e: '🗽🏨', aka: 'Mi pobre angelito 2', alt: ['Home Alone 2'],
-    c: 'Same kid, wrong plane. This time he checks into a posh hotel on his dad’s credit card.',
-    f: 'Tim Curry plays the very suspicious hotel concierge.' },
-  { t: 'The Holiday', y: 2006, e: '🏡✈️', aka: 'El descanso',
-    c: 'Two heartbroken women swap houses across the Atlantic for Christmas. One gets a mansion in LA, the other a freezing cottage in Surrey.',
-    f: 'Starring Cameron Diaz, Kate Winslet, Jude Law and Jack Black.' },
-  { t: 'Rudolph the Red-Nosed Reindeer', y: 1964, e: '🦌🔴', alt: ['Rudolph'],
-    c: 'A reindeer is bullied about his face, runs away to an island of unwanted toys, then saves Christmas when it gets foggy.',
+  // ROUND 2: emoji plots
+  { r: 'emoji', tier: 'easy', t: 'The Grinch', y: 2000, h1: '💚 Released 2000 (and again in 2018)', aka: 'El Grinch',
+    c: '💚😠🎶🏘️ ➡️ 🎅🛷🐕 ➡️ 🎁🎁🎁🎄💨 ➡️ ❤️📈📈📈',
+    f: 'The Jim Carrey version (2000) and the animated one (2018) both count. Dr. Seuss’s book came out in 1957.' },
+  { r: 'emoji', tier: 'medium', t: 'The Snowman', y: 1982, h1: '❄️ A British animation from 1982',
+    c: '👦❄️☃️ ➡️ 🌙✨🕺 ➡️ 🕊️🌊🏔️ ➡️ 🎅🎉 ➡️ 🌅💧😢',
+    f: 'There’s no dialogue at all. In the film, “Walking in the Air” is sung by choirboy Peter Auty.' },
+  { r: 'emoji', tier: 'hard', t: 'The Nightmare Before Christmas', y: 1993, h1: '🎞️ Stop-motion, 1993', aka: 'El extraño mundo de Jack',
+    c: '🎃👑💀😩 ➡️ 🌲🚪🎄😍 ➡️ 🎅👜😬 ➡️ 🎁🐍🕷️😱 ➡️ 💀🙏🎅',
+    f: 'It’s stop-motion: every second of film needed 24 frames posed by hand.' },
+  // ROUND 3: badly drawn
+  { r: 'draw', tier: 'easy', t: 'Rudolph the Red-Nosed Reindeer', y: 1964, d: 'rudolph', alt: ['Rudolph'],
     f: 'This stop-motion TV special has been shown every year since 1964.' },
-  { t: 'Encanto', y: 2021, e: '🦋🏠', bonus: true,
+  { r: 'draw', tier: 'medium', t: 'The Polar Express', y: 2004, d: 'polar', aka: 'El expreso polar',
+    f: 'Tom Hanks plays several characters, including the conductor and Santa.' },
+  { r: 'draw', tier: 'hard', t: 'Gremlins', y: 1984, d: 'gremlins',
+    f: 'The three rules: no bright light, no water, and never feed them after midnight.' },
+  // ROUND 4: lost in translation
+  { r: 'lost', tier: 'easy', t: 'Home Alone', y: 1990, e: '🏠🧒', flag: 'France', lang: 'French', orig: 'Maman, j’ai raté l’avion !',
+    c: 'Mum, I Missed the Plane!',
+    f: 'In Latin America it’s “Mi pobre angelito” (My Poor Little Angel) and in Germany “Kevin – Allein zu Haus” (Kevin – Alone at Home).' },
+  { r: 'lost', tier: 'medium', t: 'Die Hard', y: 1988, e: '🏢🔫', flag: 'Germany', lang: 'German', orig: 'Stirb langsam',
+    c: 'Die Slowly',
+    f: 'In France it’s “Piège de cristal” (Crystal Trap), and in Latin America “Duro de matar” (Hard to Kill).' },
+  { r: 'lost', tier: 'hard', t: 'Miracle on 34th Street', y: 1947, e: '🏬🎅⚖️', flag: 'Spain', lang: 'Spanish', orig: 'De ilusión también se vive',
+    c: 'You Can Live on Hope Too',
+    f: 'In Latin America it’s simply “Milagro en la calle 34”. The 1947 original won three Oscars.' },
+  // ROUND 5: search history
+  { r: 'search', tier: 'easy', t: 'Home Alone 2: Lost in New York', y: 1992, e: '🗽🏨', aka: 'Mi pobre angelito 2', alt: ['Home Alone 2'],
+    s: ['got on the wrong plane what now', 'best hotels near central park', 'can a 10 year old check into a hotel alone',
+        'how much is room service on dad’s credit card', 'is the pigeon lady in central park friendly', 'toy shop open christmas eve new york'],
+    f: 'Tim Curry plays the very suspicious hotel concierge.' },
+  { r: 'search', tier: 'medium', t: 'The Holiday', y: 2006, e: '🏡✈️', aka: 'El descanso',
+    s: ['house swap for christmas', 'is surrey always this cold', 'how to walk to a cottage in snow in heels',
+        'my house swap’s brother turned up drunk at the door', 'elderly hollywood screenwriter next door', 'can you fall in love in two weeks'],
+    f: 'Starring Cameron Diaz, Kate Winslet, Jude Law and Jack Black.' },
+  { r: 'search', tier: 'hard', t: 'Klaus', y: 2019, e: '✉️🪵',
+    s: ['worst postal job in the world', 'how to deliver 6,000 letters in one year', 'island where two families have hated each other for centuries',
+        'scary woodcutter in the forest is he friendly', 'how to get children to write letters', 'how to get toys down a chimney quietly'],
+    f: 'Made by a Spanish studio, directed by Sergio Pablos, and nominated for an Oscar.' },
+  // BONUS
+  { r: 'words', bonus: true, t: 'Encanto', y: 2021, e: '🦋🏠',
     c: 'Not a Christmas film, but… a family lives in a magic house in Colombia and has one very strict rule about their uncle.',
     f: '“We Don’t Talk About Bruno” went to No. 1 in both the UK and the US.' },
 ];
@@ -231,7 +284,7 @@ const SCAV = ['Something red', 'A Christmas decoration or bauble', 'A Christmas 
   'Something chocolate', 'The oldest thing in your fridge'];
 
 const $ = id => document.getElementById(id);
-const KEY = 'bexmas-1';
+const KEY = 'bexmas-2';
 let g = load();
 function fresh() { return { i: 0, players: {}, hint: {}, rev: {}, win: {}, scav: {} }; }
 function load() { try { return Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { return fresh(); } }
@@ -250,21 +303,47 @@ const totals = () => { const s = {}; Object.keys(g.players).forEach(p => s[p] = 
   Object.values(g.win).forEach(w => { if (w && s[w.p] !== undefined) s[w.p] += w.pts; });
   Object.values(g.scav).forEach(p => { if (s[p] !== undefined) s[p] += 1; }); return s; };
 
+function stageSvg(F, upto, fresh) {
+  let n = 0, out = '';
+  DRAW[F.d].slice(0, upto + 1).forEach((st, si) => st.forEach(el => {
+    const anim = si === upto && fresh;
+    const delay = anim ? (n++ * 0.35) : 0;
+    out += el.replace(/^<(\w+)/, `<$1 pathLength="1" class="${anim ? 'ink' : ''}" style="animation-delay:${delay}s"`);
+  }));
+  return `<svg class="doodle" viewBox="0 0 600 330">${out}</svg>`;
+}
+let lastDrawn = '';
 function render() {
-  const i = g.i, F = FILMS[i], h = g.hint[i] || 0, rev = g.rev[i], w = g.win[i];
-  $('dots').innerHTML = FILMS.map((f, k) => `<div class="dot ${g.win[k] ? 'done' : g.rev[k] ? 'miss' : ''} ${k === i ? 'cur' : ''}" data-k="${k}">${f.bonus ? '🇨🇴' : k + 1}</div>`).join('');
-  $('num').textContent = F.bonus ? '' : `Film ${i + 1} of ${FILMS.length - 1}`;
+  const i = g.i, F = FILMS[i], h = g.hint[i] || 0, rev = g.rev[i], w = g.win[i], R = ROUNDS[F.r];
+  let dots = '', lastR = '';
+  FILMS.forEach((f, k) => {
+    if (f.bonus) dots += '<span class="sep"></span>';
+    else if (f.r !== lastR) { if (lastR) dots += '<span class="sep"></span>'; dots += `<span class="ri">${ROUNDS[f.r].name.split(' ')[0]}</span>`; lastR = f.r; }
+    dots += `<div class="dot ${g.win[k] ? 'done' : g.rev[k] ? 'miss' : ''} ${k === i ? 'cur' : ''}" data-k="${k}">${f.bonus ? '⭐' : (k % 3) + 1}</div>`;
+  });
+  $('dots').innerHTML = dots;
+  $('num').innerHTML = F.bonus ? '' : `Round ${R.n} of 5 · <b>${R.name}</b> · <span class="tier ${F.tier}">${F.tier}</span>`;
+  $('how').textContent = F.bonus ? '' : R.how;
   $('bonus').classList.toggle('hidden', !F.bonus);
   $('worth').textContent = rev ? (w ? `+${w.pts} to ${w.p}` : 'No winner') : `Worth ${worth(i)} pt${worth(i) > 1 ? 's' : ''}`;
   $('worth').className = 'worth' + (rev ? '' : ' w' + worth(i));
-  $('clue').textContent = F.c;
+  // the clue, depending on the round
+  const stage = rev ? 2 : h, drawKey = i + '-' + stage;
+  let c = '';
+  if (F.r === 'words') c = `<div class="clue q">${F.c}</div>`;
+  else if (F.r === 'emoji') c = `<div class="clue emo">${F.c}</div>`;
+  else if (F.r === 'draw') { c = stageSvg(F, stage, drawKey !== lastDrawn); lastDrawn = drawKey; }
+  else if (F.r === 'lost') c = `<div class="lost"><div class="orig">In <b>${F.flag}</b> it's called <i>“${F.orig}”</i> <small>(${F.lang})</small></div><div class="clue q">${F.c}</div></div>`;
+  else if (F.r === 'search') { const k = rev ? 6 : [2, 4, 6][h];
+    c = `<div class="srch"><div class="bar">🔍 <span>${F.s[k - 1]}</span></div>${F.s.slice(0, k).reverse().map((q, j) => `<div class="sq ${j === 0 ? 'new' : ''}">🕘 ${q}</div>`).join('')}</div>`; }
+  $('clue').innerHTML = c;
+  $('clue').classList.toggle('small', !!rev);
   let hs = '';
-  if (h >= 1 || rev) hs += `<div class="hint">${F.e} &nbsp;${F.y}</div>`;
+  if (h >= 1 || rev) hs += `<div class="hint">${F.h1 || (F.e ? F.e + ' &nbsp;' : '') + F.y}</div>`;
   if (h >= 2 && !rev) hs += `<div class="hint blanks">${blanks(F.t)}</div>`;
   $('hints').innerHTML = hs;
-  $('reveal').innerHTML = rev ? `<div class="reveal"><div class="t">${F.t}</div>${F.aka ? `<div class="aka">🇨🇴 ${F.aka}</div>` : ''}
+  $('reveal').innerHTML = rev ? `<div class="reveal"><div class="t">${F.t}</div>${F.aka ? `<div class="aka">🌎 In Latin America: <i>${F.aka}</i></div>` : ''}
      <div class="fact">🍿 ${F.f}</div>${w ? `<div class="who">🏆 ${esc(w.p)} got it first! +${w.pts}</div>` : ''}</div>` : '';
-  $('clue').style.fontSize = rev ? '30px' : '';
   // award buttons
   const names = Object.keys(g.players);
   $('award').innerHTML = `<span class="lbl">Who got it first?</span>` +
@@ -272,10 +351,14 @@ function render() {
     `<input id="aNew" placeholder="New name + Enter" maxlength="24" style="width:170px">` +
     (w ? `<button class="ghost" data-undo>↩ Undo</button>` : '');
   $('bHint').disabled = rev || h >= 2;
-  $('bHint').textContent = h === 0 ? '💡 Hint (year + emoji)' : '💡 Hint (letters)';
+  const nextHint = F.r === 'draw' ? (h === 0 ? '💡 Draw more' : '💡 Finish drawing + letters')
+                 : F.r === 'search' ? (h === 0 ? '💡 More searches + year' : '💡 All searches + letters')
+                 : (h === 0 ? (F.r === 'emoji' ? '💡 Hint' : '💡 Hint (year + emoji)') : '💡 Hint (letters)');
+  $('bHint').textContent = nextHint;
   $('bReveal').disabled = !!rev;
   $('bPrev').disabled = i === 0;
-  $('bNext').textContent = i === FILMS.length - 1 ? '🏆 Results' : (FILMS[i + 1].bonus ? '🇨🇴 Bonus round →' : 'Next film →');
+  const nx = FILMS[i + 1];
+  $('bNext').textContent = !nx ? '🏆 Results' : nx.bonus ? '⭐ Bonus round →' : nx.r !== F.r ? `Round ${ROUNDS[nx.r].n} →` : 'Next film →';
   renderBoard();
 }
 function renderBoard(bump) {
