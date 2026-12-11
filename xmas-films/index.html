@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Badly Explained Christmas Films</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #0F1934; --bg2: #1B2957; --panel: #16224a; --line: #2c3c75; --text: #fff; --muted: #C5C4C2;
+          --accent: #FF6E00; --good: #2AA845; --bad: #C20D19; --yellow: #F9DD28; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden;
+               font-family: Calibri, Carlito, 'Segoe UI', system-ui, sans-serif; }
+  button { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: 9px 16px; background: var(--accent); color: #fff; cursor: pointer; }
+  button.ghost { background: var(--bg2); border: 1px solid var(--line); }
+  button:disabled { opacity: 0.35; cursor: default; }
+  input { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: #fff; }
+  .hidden { display: none !important; }
+  .snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .flake { position: absolute; top: -20px; color: rgba(255,255,255,0.5); animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+
+  .app { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 300px; grid-template-rows: auto 1fr; gap: 12px;
+         height: 100vh; padding: 12px 16px; max-width: 1400px; margin: 0 auto; zoom: var(--k, 1); }
+  .top { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+  .top h1 { margin: 0; font-size: 28px; white-space: nowrap; }
+  .top h1 span { color: var(--accent); }
+  .dots { flex: 1; display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; }
+  .dot { width: 26px; height: 26px; border-radius: 50%; background: var(--bg2); border: 1px solid var(--line); font-size: 12px; font-weight: 800;
+         display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); }
+  .dot.done { background: var(--good); color: #fff; border-color: var(--good); }
+  .dot.miss { background: #4a5170; color: #fff; }
+  .dot.cur { box-shadow: 0 0 0 3px var(--yellow); color: #fff; }
+  .top button { padding: 7px 12px; font-size: 15px; }
+
+  .main { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .card { flex: 1; min-height: 0; position: relative; border-radius: 22px; padding: 26px 34px; display: flex; flex-direction: column; justify-content: center;
+          background: linear-gradient(160deg, #24346b, #1B2957 60%, #14204a); border: 2px solid var(--line); box-shadow: 0 10px 40px rgba(0,0,0,0.4); }
+  .card .num { position: absolute; top: 16px; left: 24px; color: var(--muted); font-weight: 800; font-size: 18px; }
+  .card .worth { position: absolute; top: 14px; right: 20px; background: var(--yellow); color: #1B2957; font-weight: 800; font-size: 20px; padding: 4px 14px; border-radius: 999px; }
+  .card .worth.w2 { background: var(--accent); color: #fff; } .card .worth.w1 { background: #8a93b5; color: #fff; }
+  .clue { font-size: 40px; font-weight: 700; line-height: 1.25; text-align: center; }
+  .clue::before { content: '“'; color: var(--accent); } .clue::after { content: '”'; color: var(--accent); }
+  .hints { display: flex; gap: 14px; justify-content: center; margin-top: 22px; flex-wrap: wrap; min-height: 54px; }
+  .hint { background: var(--bg); border: 1px dashed var(--line); border-radius: 14px; padding: 8px 18px; font-size: 26px; font-weight: 800; animation: pop 0.4s; }
+  .hint.blanks { letter-spacing: 4px; font-family: Consolas, monospace; color: var(--yellow); }
+  .reveal { margin-top: 18px; text-align: center; animation: pop 0.5s; }
+  .reveal .t { font-size: 46px; font-weight: 800; color: var(--yellow); }
+  .reveal .aka { font-size: 20px; color: var(--muted); margin-top: 2px; }
+  .reveal .fact { font-size: 20px; margin-top: 10px; color: #dfe6ff; }
+  .reveal .who { margin-top: 10px; font-size: 24px; font-weight: 800; color: #6fe08a; }
+  @keyframes pop { from { transform: scale(0.85); opacity: 0; } to { transform: none; opacity: 1; } }
+  .bonus { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); background: #ffd23f; color: #1B2957; font-weight: 800; border-radius: 999px; padding: 3px 14px; }
+
+  .award { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: none; }
+  .award .lbl { color: var(--muted); font-weight: 800; }
+  .award button { padding: 7px 12px; font-size: 16px; background: var(--bg2); border: 1px solid var(--line); }
+  .award button:hover { border-color: var(--yellow); }
+  .award button.won { background: var(--good); border-color: var(--good); }
+  .controls { display: flex; gap: 10px; justify-content: center; flex: none; }
+  .controls button { font-size: 18px; padding: 10px 20px; }
+
+  .side { display: flex; flex-direction: column; gap: 10px; min-height: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 14px; }
+  .side h2 { margin: 0; font-size: 22px; }
+  .board { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 6px; }
+  .row { display: flex; align-items: center; gap: 8px; background: var(--bg2); border-radius: 10px; padding: 7px 10px; font-size: 19px; font-weight: 700; }
+  .row .pos { width: 26px; text-align: center; }
+  .row .n { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .s { color: var(--yellow); font-weight: 800; }
+  .row .rm { background: none; padding: 0 4px; color: var(--muted); font-size: 14px; visibility: hidden; }
+  .row:hover .rm { visibility: visible; }
+  .row.bump { animation: bump 0.6s; }
+  @keyframes bump { 30% { transform: scale(1.06); background: var(--good); } }
+  .add { display: flex; gap: 6px; } .add input { flex: 1; min-width: 0; }
+  .add button { padding: 8px 12px; }
+  .side .small { color: var(--muted); font-size: 14px; }
+
+  .overlay { position: fixed; inset: 0; z-index: 10; background: rgba(8,14,32,0.88); display: flex; align-items: center; justify-content: center; }
+  .box { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 26px 32px; max-width: 900px; width: 92%; max-height: 92vh; overflow: auto; }
+  .box h2 { margin-top: 0; font-size: 32px; }
+  .box li { font-size: 20px; margin-bottom: 8px; }
+  .box .close { float: right; }
+  .scav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .item { background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; }
+  .item .what { font-size: 22px; font-weight: 800; }
+  .item .pick { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .item .pick button { padding: 4px 9px; font-size: 14px; background: var(--bg); border: 1px solid var(--line); }
+  .item.got { border-color: var(--good); background: #173d2a; }
+  .item .gotby { color: #6fe08a; font-weight: 800; font-size: 18px; margin-top: 4px; }
+  .podium { display: flex; align-items: flex-end; justify-content: center; gap: 18px; margin: 20px 0 10px; }
+  .pod { text-align: center; width: 200px; }
+  .pod .bar { border-radius: 14px 14px 0 0; display: flex; align-items: flex-start; justify-content: center; padding-top: 10px; font-size: 44px; }
+  .pod .nm { font-size: 26px; font-weight: 800; margin-bottom: 6px; } .pod .pt { color: var(--yellow); font-weight: 800; font-size: 20px; }
+  .rain { position: fixed; top: -40px; font-size: 32px; z-index: 11; animation: fall 3.5s linear forwards; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<div class="app">
+  <div class="top">
+    <h1>🎬 Badly Explained <span>Christmas Films</span></h1>
+    <div class="dots" id="dots"></div>
+    <button class="ghost" id="bScav">🔍 Scavenger hunt</button>
+    <button class="ghost" id="bHelp">❓ How to play</button>
+    <button class="ghost" id="bEnd">🏆 Results</button>
+    <button class="ghost" id="bReset">↺ New game</button>
+  </div>
+
+  <div class="main">
+    <div class="card" id="card">
+      <div class="num" id="num"></div>
+      <div class="worth" id="worth"></div>
+      <div class="bonus hidden" id="bonus">🇨🇴 BONUS ROUND</div>
+      <div class="clue" id="clue"></div>
+      <div class="hints" id="hints"></div>
+      <div id="reveal"></div>
+    </div>
+    <div class="award" id="award"></div>
+    <div class="controls">
+      <button class="ghost" id="bPrev">← Back</button>
+      <button id="bHint">💡 Hint</button>
+      <button id="bReveal">🎬 Reveal film</button>
+      <button class="ghost" id="bNext">Next film →</button>
+    </div>
+  </div>
+
+  <div class="side">
+    <h2>🏆 Leaderboard</h2>
+    <div class="board" id="board"></div>
+    <div class="add"><input id="pName" placeholder="Add a player…" maxlength="24"><button id="bAdd">＋</button></div>
+    <div class="small">First correct answer in the chat wins the points. Click their name below the clue (or type a new one).</div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="help"><div class="box">
+  <button class="ghost close" data-close>✕</button>
+  <h2>🎬 How to play</h2>
+  <ol>
+    <li>Every round is a Christmas film, explained <b>really badly</b>.</li>
+    <li>Type the film's name in the Teams chat. English or Spanish titles both count. <b>First correct answer wins.</b></li>
+    <li>Points: <b>3</b> for the clue alone, <b>2</b> after the first hint (year + emoji), <b>1</b> after the second hint (the title with letters missing).</li>
+    <li>Everyone plays for themselves. Most points at the end wins! 🏆</li>
+    <li>Warm-up: the 🔍 <b>Scavenger hunt</b>. First to show the item on camera gets a point.</li>
+  </ol>
+  <p class="small">Host keys: <b>H</b> hint · <b>R</b> reveal · <b>← →</b> move between films.</p>
+</div></div>
+
+<div class="overlay hidden" id="scav"><div class="box">
+  <button class="ghost close" data-close>✕</button>
+  <h2>🔍 Festive Scavenger Hunt</h2>
+  <p class="small">Read one out. First person to show it on camera gets 1 point. Click their name.</p>
+  <div class="scav" id="scavList"></div>
+</div></div>
+
+<div class="overlay hidden" id="end"><div class="box" style="text-align:center">
+  <button class="ghost close" data-close>✕</button>
+  <h2>🏆 And the Oscar goes to…</h2>
+  <div class="podium" id="podium"></div>
+  <div id="rest" class="small" style="font-size:18px"></div>
+</div></div>
+
+<script>
+const FILMS = [
+  { t: 'Home Alone', y: 1990, e: '🏠🧒', aka: 'Mi pobre angelito', alt: ['Home Alone'],
+    c: 'A family goes on holiday and forgets their youngest child. He celebrates with cheese pizza and by dropping paint tins on two burglars.',
+    f: 'Macaulay Culkin was 10 years old when it came out.' },
+  { t: 'Die Hard', y: 1988, e: '🏢🔫', aka: 'Duro de matar',
+    c: 'A man goes to his wife’s work Christmas party. He spends the whole evening barefoot, crawling through air vents.',
+    f: 'People still argue every December about whether it counts as a Christmas film.' },
+  { t: 'Elf', y: 2003, e: '🧝🍝',
+    c: 'A very tall man finds out he’s a different species from his family, moves to New York and puts maple syrup on his spaghetti.',
+    f: 'It was directed by Jon Favreau, who went on to direct Iron Man.' },
+  { t: 'The Polar Express', y: 2004, e: '🚂☕', aka: 'El expreso polar',
+    c: 'A boy who doubts Santa gets on a night train with a very strict conductor and a worrying amount of hot chocolate.',
+    f: 'Tom Hanks plays several characters, including the conductor and Santa.' },
+  { t: 'The Grinch', y: 2000, e: '💚🎁', aka: 'El Grinch',
+    c: 'A grumpy green neighbour is so annoyed by the noise next door that he steals all their presents. Then his heart grows three sizes.',
+    f: 'Dr. Seuss’s original book came out in 1957. The Jim Carrey (2000) and animated (2018) versions both count!' },
+  { t: 'The Nightmare Before Christmas', y: 1993, e: '💀🎃🎄', aka: 'El extraño mundo de Jack',
+    c: 'A skeleton gets bored of his job and decides to run a completely different holiday instead.',
+    f: 'It’s stop-motion: every second of film needed 24 frames posed by hand.' },
+  { t: 'Gremlins', y: 1984, e: '🐾🌙',
+    c: 'Dad buys an unusual pet as a Christmas present. It comes with three simple rules. Everyone breaks all three.',
+    f: 'The rules: no bright light, no water, and never feed them after midnight.' },
+  { t: 'Love Actually', y: 2003, e: '💌🪧', aka: 'Realmente amor',
+    c: 'A man tells his best friend’s new wife he loves her, without saying a word, using big cardboard signs on her doorstep.',
+    f: 'Bill Nighy plays a fading rock star trying to get a Christmas number one.' },
+  { t: 'Klaus', y: 2019, e: '✉️🪵',
+    c: 'A lazy postman is sent to a frozen island and teams up with a lonely woodworker to hit his letter targets.',
+    f: 'Made by a Spanish studio, directed by Sergio Pablos, and nominated for an Oscar.' },
+  { t: 'The Santa Clause', y: 1994, e: '🎅📜', aka: 'Santa Cláusula',
+    c: 'A dad accidentally makes a man fall off his roof, tries on his red suit, and discovers he’s now contractually stuck with the job.',
+    f: 'Tim Allen starred, and it led to two sequels and a TV series.' },
+  { t: 'Jingle All the Way', y: 1996, e: '🦸🛒', aka: 'El regalo prometido',
+    c: 'A dad fights a postman across the whole city to buy the year’s sold-out must-have toy.',
+    f: 'Arnold Schwarzenegger plays the dad, and the toy is Turbo-Man.' },
+  { t: 'It’s a Wonderful Life', y: 1946, e: '🔔👼', aka: '¡Qué bello es vivir!',
+    c: 'A man having the worst Christmas Eve ever is shown what his town would be like without him, by an angel who still needs his wings.',
+    f: '“Every time a bell rings, an angel gets his wings.”' },
+  { t: 'The Muppet Christmas Carol', y: 1992, e: '🐸👻',
+    c: 'A miserable money-lender is visited by three ghosts. His employee is a frog, and the story is narrated by a blue thing and a rat.',
+    f: 'Michael Caine plays Scrooge, and Gonzo plays Charles Dickens.' },
+  { t: 'Arthur Christmas', y: 2011, e: '🎁🛷', aka: 'Operación regalo',
+    c: 'Santa’s clumsy younger son finds ONE present that didn’t get delivered and sets off with Grandpa in a very old sleigh to fix it.',
+    f: 'Made by Aardman, the studio behind Wallace & Gromit.' },
+  { t: 'National Lampoon’s Christmas Vacation', y: 1989, e: '💡🏡', alt: ['Christmas Vacation'],
+    c: 'A dad covers his house in 25,000 lights. They don’t work. Then his cousin turns up uninvited in a motorhome.',
+    f: 'Chevy Chase plays Clark Griswold. “Christmas Vacation” is fine as an answer.' },
+  { t: 'Miracle on 34th Street', y: 1947, e: '🏬⚖️', aka: 'Milagro en la calle 34',
+    c: 'A department store hires a Santa who insists he really IS Santa, so it ends up being settled in court.',
+    f: 'The 1947 original won three Oscars, and there’s a 1994 remake too.' },
+  { t: 'The Snowman', y: 1982, e: '⛄✈️',
+    c: 'A boy builds a friend in the garden. They fly off to a party. Nobody says a single word.',
+    f: 'In the film, “Walking in the Air” is sung by choirboy Peter Auty.' },
+  { t: 'Home Alone 2: Lost in New York', y: 1992, e: '🗽🏨', aka: 'Mi pobre angelito 2', alt: ['Home Alone 2'],
+    c: 'Same kid, wrong plane. This time he checks into a posh hotel on his dad’s credit card.',
+    f: 'Tim Curry plays the very suspicious hotel concierge.' },
+  { t: 'The Holiday', y: 2006, e: '🏡✈️', aka: 'El descanso',
+    c: 'Two heartbroken women swap houses across the Atlantic for Christmas. One gets a mansion in LA, the other a freezing cottage in Surrey.',
+    f: 'Starring Cameron Diaz, Kate Winslet, Jude Law and Jack Black.' },
+  { t: 'Rudolph the Red-Nosed Reindeer', y: 1964, e: '🦌🔴', alt: ['Rudolph'],
+    c: 'A reindeer is bullied about his face, runs away to an island of unwanted toys, then saves Christmas when it gets foggy.',
+    f: 'This stop-motion TV special has been shown every year since 1964.' },
+  { t: 'Encanto', y: 2021, e: '🦋🏠', bonus: true,
+    c: 'Not a Christmas film, but… a family lives in a magic house in Colombia and has one very strict rule about their uncle.',
+    f: '“We Don’t Talk About Bruno” went to No. 1 in both the UK and the US.' },
+];
+const SCAV = ['Something red', 'A Christmas decoration or bauble', 'A Christmas jumper (wearing it!)', 'A festive mug',
+  'A pet 🐶🐱', 'A candle 🕯️ (Día de las Velitas!)', 'Something from last night’s party 👀', 'A hat of any kind',
+  'Something chocolate', 'The oldest thing in your fridge'];
+
+const $ = id => document.getElementById(id);
+const KEY = 'bexmas-1';
+let g = load();
+function fresh() { return { i: 0, players: {}, hint: {}, rev: {}, win: {}, scav: {} }; }
+function load() { try { return Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { return fresh(); } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(g)); } catch (e) {} }
+
+// sound
+let ac; function beep(f, d = 0.12, t = 'sine', when = 0) { try { ac = ac || new AudioContext(); const o = ac.createOscillator(), v = ac.createGain();
+  o.type = t; o.frequency.value = f; v.gain.setValueAtTime(0.15, ac.currentTime + when); v.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + when + d);
+  o.connect(v).connect(ac.destination); o.start(ac.currentTime + when); o.stop(ac.currentTime + when + d); } catch (e) {} }
+const sfx = { hint: () => beep(520, 0.15, 'triangle'), win: () => [784, 988, 1175, 1568].forEach((f, i) => beep(f, 0.18, 'triangle', i * 0.09)),
+              reveal: () => [523, 659, 784].forEach((f, i) => beep(f, 0.2, 'sine', i * 0.1)) };
+
+const worth = i => 3 - (g.hint[i] || 0);
+const blanks = t => t.split(' ').map(w => w.split('').map((ch, k) => k === 0 || !/[A-Za-z]/.test(ch) ? ch : '_').join('')).join('  ');
+const totals = () => { const s = {}; Object.keys(g.players).forEach(p => s[p] = 0);
+  Object.values(g.win).forEach(w => { if (w && s[w.p] !== undefined) s[w.p] += w.pts; });
+  Object.values(g.scav).forEach(p => { if (s[p] !== undefined) s[p] += 1; }); return s; };
+
+function render() {
+  const i = g.i, F = FILMS[i], h = g.hint[i] || 0, rev = g.rev[i], w = g.win[i];
+  $('dots').innerHTML = FILMS.map((f, k) => `<div class="dot ${g.win[k] ? 'done' : g.rev[k] ? 'miss' : ''} ${k === i ? 'cur' : ''}" data-k="${k}">${f.bonus ? '🇨🇴' : k + 1}</div>`).join('');
+  $('num').textContent = F.bonus ? '' : `Film ${i + 1} of ${FILMS.length - 1}`;
+  $('bonus').classList.toggle('hidden', !F.bonus);
+  $('worth').textContent = rev ? (w ? `+${w.pts} to ${w.p}` : 'No winner') : `Worth ${worth(i)} pt${worth(i) > 1 ? 's' : ''}`;
+  $('worth').className = 'worth' + (rev ? '' : ' w' + worth(i));
+  $('clue').textContent = F.c;
+  let hs = '';
+  if (h >= 1 || rev) hs += `<div class="hint">${F.e} &nbsp;${F.y}</div>`;
+  if (h >= 2 && !rev) hs += `<div class="hint blanks">${blanks(F.t)}</div>`;
+  $('hints').innerHTML = hs;
+  $('reveal').innerHTML = rev ? `<div class="reveal"><div class="t">${F.t}</div>${F.aka ? `<div class="aka">🇨🇴 ${F.aka}</div>` : ''}
+     <div class="fact">🍿 ${F.f}</div>${w ? `<div class="who">🏆 ${esc(w.p)} got it first! +${w.pts}</div>` : ''}</div>` : '';
+  $('clue').style.fontSize = rev ? '30px' : '';
+  // award buttons
+  const names = Object.keys(g.players);
+  $('award').innerHTML = `<span class="lbl">Who got it first?</span>` +
+    names.map(p => `<button data-p="${esc(p)}" class="${w && w.p === p ? 'won' : ''}">${esc(p)}</button>`).join('') +
+    `<input id="aNew" placeholder="New name + Enter" maxlength="24" style="width:170px">` +
+    (w ? `<button class="ghost" data-undo>↩ Undo</button>` : '');
+  $('bHint').disabled = rev || h >= 2;
+  $('bHint').textContent = h === 0 ? '💡 Hint (year + emoji)' : '💡 Hint (letters)';
+  $('bReveal').disabled = !!rev;
+  $('bPrev').disabled = i === 0;
+  $('bNext').textContent = i === FILMS.length - 1 ? '🏆 Results' : (FILMS[i + 1].bonus ? '🇨🇴 Bonus round →' : 'Next film →');
+  renderBoard();
+}
+function renderBoard(bump) {
+  const s = totals(), list = Object.keys(s).sort((a, b) => s[b] - s[a] || a.localeCompare(b));
+  $('board').innerHTML = list.length ? list.map((p, k) => `<div class="row ${p === bump ? 'bump' : ''}"><span class="pos">${['🥇','🥈','🥉'][k] || k + 1}</span>
+     <span class="n">${esc(p)}</span><span class="s">${s[p]}</span><button class="rm" data-rm="${esc(p)}" title="Remove">✕</button></div>`).join('')
+    : '<div class="small">No players yet. Add names here, or click straight from the chat as people answer.</div>';
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function addPlayer(n) { n = (n || '').trim(); if (!n) return null;
+  const ex = Object.keys(g.players).find(p => p.toLowerCase() === n.toLowerCase()); if (ex) return ex; g.players[n] = 1; save(); return n; }
+
+function award(p) {
+  const i = g.i; g.win[i] = { p, pts: worth(i) }; g.rev[i] = true; save(); sfx.win(); render(); renderBoard(p);
+}
+function hint() { const i = g.i; if (g.rev[i] || (g.hint[i] || 0) >= 2) return; g.hint[i] = (g.hint[i] || 0) + 1; save(); sfx.hint(); render(); }
+function reveal() { const i = g.i; if (g.rev[i]) return; g.rev[i] = true; save(); sfx.reveal(); render(); }
+function go(d) { const n = g.i + d; if (n >= FILMS.length) return results(); if (n < 0) return; g.i = n; save(); render(); }
+
+function results() {
+  const s = totals(), list = Object.keys(s).sort((a, b) => s[b] - s[a] || a.localeCompare(b));
+  const order = [1, 0, 2], h = [230, 170, 130], col = ['#F9DD28', '#c0c6d6', '#d08a4a'];
+  $('podium').innerHTML = order.filter(k => list[k] !== undefined).map(k => `<div class="pod"><div class="nm">${esc(list[k])}</div><div class="pt">${s[list[k]]} pts</div>
+     <div class="bar" style="height:${h[k] * (k === 0 ? 1 : 1)}px;background:${col[k]}">${['🥇','🥈','🥉'][k]}</div></div>`).join('') || '<div class="small">No players yet!</div>';
+  $('rest').innerHTML = list.slice(3).map((p, k) => `${k + 4}. ${esc(p)} (${s[p]})`).join(' · ');
+  $('end').classList.remove('hidden'); sfx.win();
+  for (let k = 0; k < 40; k++) setTimeout(() => { const r = document.createElement('div'); r.className = 'rain';
+    r.textContent = ['🎄','🎁','⭐','🎬','🍿','❄️'][k % 6]; r.style.left = Math.random() * 100 + 'vw'; document.body.appendChild(r); setTimeout(() => r.remove(), 3600); }, k * 80);
+}
+function renderScav() {
+  const names = Object.keys(g.players);
+  $('scavList').innerHTML = SCAV.map((it, k) => { const got = g.scav[k];
+    return `<div class="item ${got ? 'got' : ''}"><div class="what">${it}</div>${got ? `<div class="gotby">✅ ${esc(got)} <button class="ghost" data-sundo="${k}" style="padding:2px 8px;font-size:13px">↩</button></div>`
+      : `<div class="pick">${names.map(p => `<button data-s="${k}" data-p="${esc(p)}">${esc(p)}</button>`).join('')}<input data-snew="${k}" placeholder="New name + Enter" style="width:140px;padding:3px 8px;font-size:14px"></div>`}</div>`; }).join('');
+}
+
+// events
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, .dot'); if (!t) return;
+  if (t.dataset.close !== undefined) { t.closest('.overlay').classList.add('hidden'); return; }
+  if (t.classList.contains('dot')) { g.i = +t.dataset.k; save(); render(); return; }
+  if (t.dataset.s !== undefined) { g.scav[t.dataset.s] = t.dataset.p; save(); sfx.win(); renderScav(); renderBoard(t.dataset.p); return; }
+  if (t.dataset.sundo !== undefined) { delete g.scav[t.dataset.sundo]; save(); renderScav(); renderBoard(); return; }
+  if (t.dataset.rm !== undefined) { const p = t.dataset.rm; if (!confirm(`Remove ${p} and their points?`)) return;
+    delete g.players[p]; Object.keys(g.win).forEach(k => { if (g.win[k] && g.win[k].p === p) delete g.win[k]; });
+    Object.keys(g.scav).forEach(k => { if (g.scav[k] === p) delete g.scav[k]; }); save(); render(); return; }
+  if (t.dataset.undo !== undefined) { delete g.win[g.i]; delete g.rev[g.i]; save(); render(); return; }
+  if (t.dataset.p !== undefined && t.closest('#award')) { award(t.dataset.p); return; }
+});
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') {
+    if (e.key !== 'Enter') return;
+    if (e.target.id === 'aNew') { const p = addPlayer(e.target.value); if (p) award(p); }
+    else if (e.target.id === 'pName') { addPlayer(e.target.value); e.target.value = ''; render(); }
+    else if (e.target.dataset.snew !== undefined) { const p = addPlayer(e.target.value); if (p) { g.scav[e.target.dataset.snew] = p; save(); sfx.win(); renderScav(); render(); } }
+    return;
+  }
+  if (!document.querySelectorAll('.overlay:not(.hidden)').length) {
+    if (e.key === 'h' || e.key === 'H') hint();
+    else if (e.key === 'r' || e.key === 'R') reveal();
+    else if (e.key === 'ArrowRight') go(1);
+    else if (e.key === 'ArrowLeft') go(-1);
+  } else if (e.key === 'Escape') document.querySelectorAll('.overlay').forEach(o => o.classList.add('hidden'));
+});
+$('bAdd').onclick = () => { addPlayer($('pName').value); $('pName').value = ''; render(); };
+$('bHint').onclick = hint; $('bReveal').onclick = reveal;
+$('bNext').onclick = () => go(1); $('bPrev').onclick = () => go(-1);
+$('bHelp').onclick = () => $('help').classList.remove('hidden');
+$('bScav').onclick = () => { renderScav(); $('scav').classList.remove('hidden'); };
+$('bEnd').onclick = results;
+$('bReset').onclick = () => { if (confirm('Start a new game? This clears all players and scores.')) { g = fresh(); save(); render(); } };
+
+// snow + fit to screen (designed at 1280x720)
+for (let k = 0; k < 28; k++) { const f = document.createElement('div'); f.className = 'flake'; f.textContent = '❄';
+  f.style.left = Math.random() * 100 + 'vw'; f.style.fontSize = 8 + Math.random() * 14 + 'px';
+  f.style.animationDuration = 9 + Math.random() * 12 + 's'; f.style.animationDelay = -Math.random() * 20 + 's'; $('snow').appendChild(f); }
+function fit() { const k = Math.max(0.6, Math.min(innerWidth / 1280, innerHeight / 720));
+  document.documentElement.style.setProperty('--k', k); document.querySelector('.app').style.height = innerHeight / k + 'px'; }
+addEventListener('resize', fit); fit();
+render();
+if (!Object.keys(g.players).length && !localStorage.getItem(KEY + '-seen')) { $('help').classList.remove('hidden'); try { localStorage.setItem(KEY + '-seen', 1); } catch (e) {} }
+</script>
+</body>
+</html>

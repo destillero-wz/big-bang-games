@@ -15,6 +15,7 @@ Games for the Wazoku Friday Big Bang. They're hosted free on GitHub Pages, with 
 | Blankety Blank | https://destillero-wz.github.io/big-bang-games/blankety/ | See below |
 | Who Wants to Be a Wazillionaire? | https://destillero-wz.github.io/big-bang-games/millionaire/ | See below |
 | The Bridge of Fibs | https://destillero-wz.github.io/big-bang-games/bridge/ | See below |
+| Badly Explained Christmas Films | https://destillero-wz.github.io/big-bang-games/xmas-films/ | See below |
 
 ## Spooky Pictionary
 
@@ -85,3 +86,11 @@ Share this screen on Teams. Each prompt shows big on screen with its level and a
 3. **Scoring:** spot the lie and the team steps forward, adding the step's value (£1,000 × step number) to the pot. Pick a true statement and it's a splash: lose 1 of 3 lives and stay put. To cross that step the team must beat a backup step with the same number of statements (backups live under a `# Backups` heading in the editor and are never repeated in a game).
 4. **Bridges:** reach the far side to bank the pot. Lose all 3 lives and the bridge collapses, washing away its pot. The final screen shows the total banked.
 5. **Questions:** **✏️ Edit bridges** takes plain text. Start each bridge with `# Title`, then one line per step: `Fact | Fact | Lie* >> what's actually true`. Lines without `|` (notes, sources) are ignored.
+
+## Badly Explained Christmas Films
+
+1. **Warm-up (optional):** **🔍 Scavenger hunt** lists festive items. Read one out; the first person to show it on camera gets 1 point (click their name, or type a new one).
+2. **Playing:** each round shows a badly explained Christmas film. Everyone types the film in the Teams chat (English or Spanish titles count). Every player plays for themselves.
+3. **Points:** 3 for the clue alone, 2 after **💡 Hint** shows the year and emojis, 1 after the second hint shows the title with letters missing.
+4. **Scoring:** click the name of whoever answered first under "Who got it first?" (or type a new name and press Enter). That reveals the film, its Latin American title and a fun fact. Nobody got it? Click **🎬 Reveal film**. **↩ Undo** fixes a mistake.
+5. **Finish:** 20 films plus a 🇨🇴 bonus round (Encanto), then **🏆 Results** shows the podium. Keys: **H** hint, **R** reveal, **← →** move.
