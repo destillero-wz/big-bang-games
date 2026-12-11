@@ -90,8 +90,8 @@ Share this screen on Teams. Each prompt shows big on screen with its level and a
 ## Badly Explained Christmas Films
 
 1. **Warm-up (optional):** **🔍 Hunt** lists festive items. Read one out; the first person to show it on camera gets 1 point (click their name, or type a new one).
-2. **Five rounds of three films** (easy, medium, hard): 📝 badly explained, 😂 emoji plots, 🖍️ badly drawn (the doodle builds up with each hint), 🌍 lost in translation (foreign titles translated literally back into English) and 🔍 search history (a character's searches). Then a ⭐ Colombian bonus film.
-3. **Playing:** everyone types the film in the Teams chat (English or Spanish titles count). Every player plays for themselves.
-4. **Points:** 3 for the clue alone, 2 after the first **💡 hint**, 1 after the second (which shows the title with letters missing).
-5. **Scoring:** click the name of whoever answered first under "Who got it first?" (or type a new name and press Enter). That reveals the film, its Latin American title and a fun fact. Nobody got it? Click **🎬 Reveal film**. **↩ Undo** fixes a mistake.
+2. **Five rounds, getting harder within each:** 📝 badly explained, 😂 emoji plots, 🖍️ badly drawn (the doodle builds up with each hint), 🌍 lost in translation (each hint adds another country's title, translated literally) and 🎞️ the reviews are in (a review, a second review, then the year).
+3. **Playing:** everyone types the film in the Teams chat. Every player plays for themselves.
+4. **Points:** 3 for the first clue, 2 after the first **💡 hint**, 1 after the second.
+5. **Scoring:** click the name of whoever answered first under "Who got it first?" (or type a new name and press Enter). That reveals the film and a fun fact. Nobody got it? Click **🎬 Reveal film**. **↩ Undo** fixes a mistake.
 6. **Finish:** **🏆** shows the podium. Keys: **H** hint, **R** reveal, **← →** move.
